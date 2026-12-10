@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Альянс — натяжные потолки в Туле за 1 день</title>
+<meta name="description" content="Натяжные потолки в Туле и области от компании «Альянс»: своё производство, монтаж за 1 день, бесплатный замер, рассрочка. Улица Клары Цеткин, 20 к3.">
+<meta name="theme-color" content="#0f0f0e">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css?v=22">
+<script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script>
+</head>
+<body>
+
+<header class="bar">
+  <a class="logo" href="#top" aria-label="Альянс, на главную">
+    <b>Альянс</b>
+    <span class="mono">натяжные потолки<br>Тула · 12+ лет</span>
+  </a>
+  <nav class="bar-nav mono" aria-label="Разделы">
+    <a href="#try">примерка</a>
+    <a href="#works">объекты</a>
+    <a href="#pricelist">прайс</a>
+    <a href="#contacts">контакты</a>
+  </nav>
+  <a class="bar-phone" href="tel:+74872580540"><span class="mono">звонки 9–19</span>+7 (4872) 580-540</a>
+  <a class="pill" href="#contacts">Замер — 0 ₽</a>
+</header>
+
+<main>
+  <!-- 3D: комната, свет включается, при прокрутке выезжает примерка -->
+  <section id="top" class="stage-wrap">
+    <div class="stage">
+      <canvas id="room" aria-label="3D-комната с натяжным потолком"></canvas>
+      <img class="stage-fallback" src="img/w-lines-15.webp" alt="Световые линии на матовом потолке, работа «Альянса»" hidden>
+
+      <div class="intro" id="intro">
+        <p class="mono kicker">[ натяжные потолки · Тула и область ]</p>
+        <h1>
+          <span class="l1">Потолок,</span>
+          <span class="l2 serif">который</span>
+          <span class="l3 glow">светится</span>
+        </h1>
+        <p class="intro-sub">Своё производство полотна. Монтаж обычной комнаты за&nbsp;один день. Замер бесплатно, можно в&nbsp;рассрочку.</p>
+        <div class="intro-cta">
+          <a class="btn btn-signal" href="#contacts">Вызвать замерщика</a>
+          <a class="btn btn-line" href="#try" id="to-try">Примерить у себя ↓</a>
+        </div>
+      </div>
+
+      <div class="marks mono" aria-hidden="true">
+        <span class="mk mk-h">H = 2 700</span>
+        <span class="mk mk-l">световая линия · 4,6 м.п.</span>
+        <span class="mk mk-s">S = 18,4 м²</span>
+      </div>
+
+      <div class="scroll-cue mono" id="cue" aria-hidden="true"><i></i>листайте — откроется примерка</div>
+
+      <aside class="panel" id="try" aria-label="Примерка потолка">
+        <div class="panel-head">
+          <span class="mono">Примерка / 01–05</span>
+          <h2>Соберите <span class="serif">свой</span> потолок</h2>
+        </div>
+        <div class="opt">
+          <span class="mono opt-n">01 фактура</span>
+          <div class="seg" data-key="finish">
+            <button type="button" data-v="matte" aria-pressed="true">Матовый</button>
+            <button type="button" data-v="satin" aria-pressed="false">Сатин</button>
+            <button type="button" data-v="gloss" aria-pressed="false">Глянец</button>
+            <button type="button" data-v="fabric" aria-pressed="false">Ткань</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span class="mono opt-n">02 цвет — <b id="color-name">Белый</b></span>
+          <div class="swatches" data-key="color"></div>
+        </div>
+        <div class="opt">
+          <span class="mono opt-n">03 свет</span>
+          <div class="seg seg-2" data-key="light">
+            <button type="button" data-v="lines" aria-pressed="true">Световые линии</button>
+            <button type="button" data-v="float" aria-pressed="false">Парящий</button>
+            <button type="button" data-v="spots" aria-pressed="false">Светильники</button>
+            <button type="button" data-v="stars" aria-pressed="false">Звёздное небо</button>
+          </div>
+        </div>
+        <div class="opt opt-row">
+          <span class="mono opt-n">04 время</span>
+          <div class="toggle" role="group" aria-label="Время суток">
+            <button type="button" data-night="0" aria-pressed="false">День</button>
+            <button type="button" data-night="1" aria-pressed="true">Вечер</button>
+          </div>
+        </div>
+        <div class="opt">
+          <label class="mono opt-n" for="area">05 площадь — <b><output id="area-out">18</output> м²</b></label>
+          <input id="area" type="range" min="4" max="45" step="1" value="18">
+        </div>
+        <div class="total">
+          <span class="mono" id="price-label">ориентир под ключ</span>
+          <b id="price">≈ 38 500 ₽</b>
+          <p id="range" class="mono"></p>
+          <p id="like"></p>
+          <a class="btn btn-signal btn-block" href="#contacts">Точная цена — на замере</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="marquee" aria-label="Акции">
+    <div class="marquee-track" id="marquee">
+      <span>Третий потолок <i class="serif">в&nbsp;подарок</i></span><b>✳</b>
+      <span>Светильники <i class="serif">бесплатно</i></span><b>✳</b>
+      <span>Плинтус <i class="serif">бесплатно</i></span><b>✳</b>
+      <span>Карниз <i class="serif">в&nbsp;подарок</i></span><b>✳</b>
+      <span>Скидочная карта <i class="serif">7&nbsp;%</i></span><b>✳</b>
+      <span>Рассрочка</span><b>✳</b>
+    </div>
+  </div>
+
+  <section class="manifest">
+    <div class="wrap manifest-grid">
+      <p class="mono side">[ о компании ]<br>условия акций — по телефону</p>
+      <p class="reveal-words" id="manifest">Больше двенадцати лет мы натягиваем потолки в&nbsp;Туле. Полотно делаем на своём производстве под ваши размеры, а&nbsp;обычную комнату монтируем за&nbsp;один день. Замерщик приедет бесплатно и&nbsp;привезёт образцы.</p>
+    </div>
+    <div class="wrap spec">
+      <div><span class="mono">стаж</span><b>12+</b><em class="serif">лет в Туле</em></div>
+      <div><span class="mono">2ГИС · 40 оценок</span><b>4,9</b><em class="serif">из пяти</em></div>
+      <div><span class="mono">монтаж</span><b>1</b><em class="serif">день на комнату</em></div>
+      <div><span class="mono">замер</span><b>0 ₽</b><em class="serif">с выездом</em></div>
+    </div>
+  </section>
+
+  <section id="works" class="works-wrap">
+    <div class="works-sticky">
+      <div class="works-head">
+        <p class="mono">[ объекты 2023–2025 · цены итоговые ]</p>
+        <h2>Сделано<br><span class="serif">в Туле</span></h2>
+      </div>
+      <div class="works-track" id="works-track"></div>
+    </div>
+  </section>
+
+  <section id="pricelist" class="price">
+    <div class="wrap">
+      <div class="price-head">
+        <h2>Прайс <span class="serif">на полотно</span></h2>
+        <p class="mono">Цена за м² или погонный метр. Монтаж и светильники замерщик распишет в смете.</p>
+      </div>
+      <ol class="menu">
+        <li><b>Матовый</b><i></i><span class="mono">от 199 ₽/м²</span><em>как идеально ровная побелка</em></li>
+        <li><b>Сатиновый</b><i></i><span class="mono">от 199 ₽/м²</span><em>мягкий перламутровый отблеск</em></li>
+        <li><b>Глянцевый</b><i></i><span class="mono">от 199 ₽/м²</span><em>отражает комнату, потолок кажется выше</em></li>
+        <li><b>Тканевый</b><i></i><span class="mono">от 849 ₽/м²</span><em>дышит и не боится холода</em></li>
+        <li><b>Парящий</b><i></i><span class="mono">от 399 ₽/м.п.</span><em>подсветка из щели по периметру</em></li>
+        <li><b>Световые линии</b><i></i><span class="mono">от 1 790 ₽/м.п.</span><em>свет прямо в полотне, без люстр</em></li>
+        <li><b>Двухуровневый</b><i></i><span class="mono">от 1 190 ₽/м²</span><em>зонирование и скрытая подсветка</em></li>
+        <li><b>С фотопечатью</b><i></i><span class="mono">от 990 ₽/м²</span><em>любое изображение на полотне</em></li>
+        <li><b>EuroKraab</b><i></i><span class="mono">от 590 ₽/м.п.</span><em>примыкание к стене без зазора</em></li>
+        <li><b>Системы Slott</b><i></i><span class="mono">от 4 490 ₽</span><em>теневые щели и скрытые карнизы</em></li>
+        <li><b>Светованна</b><i></i><span class="mono">от 4 990 ₽</span><em>светящийся потолок в ванной</em></li>
+        <li><b>Звёздное небо</b><i></i><span class="mono">по замеру</span><em>мерцающие звёзды для спальни и детской</em></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="day">
+    <div class="wrap">
+      <h2>Как это <span class="serif">происходит</span></h2>
+      <ol class="day-steps">
+        <li><span class="serif">I</span><b>Замер</b><p>Приезжаем бесплатно, привозим образцы полотен и светильников.</p></li>
+        <li><span class="serif">II</span><b>Смета</b><p>Считаем на месте: полотно, свет, монтаж и подходящие акции.</p></li>
+        <li><span class="serif">III</span><b>Производство</b><p>Изготавливаем полотно по вашим размерам на своём производстве.</p></li>
+        <li><span class="serif">IV</span><b>Монтаж</b><p>Обычная комната — за один день. Вечером включаете свет.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="geo">
+    <div class="wrap">
+      <p class="mono">[ где работаем ]</p>
+      <p class="geo-text">
+        <span>Левобережный</span> / <span>Петровский квартал</span> / <span>Иншинский</span> / <span>Северная Мыза</span> / <span>Вертикаль</span> / <span>Вишнёвый сад</span> / <span>Премьера</span> / <span>Аристократъ</span> / <span>Зеленстрой</span> / <span>Парковый</span> / <span>Парус</span> / <span>Молодёжный</span> / <span>Южный</span>
+        <em class="serif">а ещё Новомосковск, Щёкино, Алексин, Узловая, Богородицк, Ясногорск, Киреевск, Плавск, Кимовск, Венёв, Ефремов, Донской, Суворов, Белёв и&nbsp;Заокский район</em>
+      </p>
+    </div>
+  </section>
+
+  <section id="contacts" class="call">
+    <div class="wrap">
+      <p class="mono">[ запись на замер · пн–пт 9–19, сб–вс 10–15 ]</p>
+      <a class="big-phone" href="tel:+74872580540"><small class="mono">+7 (4872)</small>580·540</a>
+      <div class="call-grid">
+        <div class="call-info">
+          <div><span class="mono">адрес</span><p>Тула, улица Клары Цеткин, 20&nbsp;к3</p></div>
+          <div><span class="mono">мобильный</span><p><a href="tel:+79534223436">+7 (953) 422-34-36</a></p></div>
+          <div><span class="mono">вконтакте</span><p><a href="https://vk.com/club39540522" target="_blank" rel="noopener">vk.com/club39540522</a></p></div>
+        </div>
+        <form class="form" id="lead-form" novalidate>
+          <p class="form-title">Или оставьте номер — <span class="serif">перезвоним за 3 минуты</span></p>
+          <div class="form-row">
+            <input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" aria-label="Телефон" required>
+            <button class="btn btn-signal" type="submit">Перезвоните</button>
+          </div>
+          <input name="what" id="what" class="what mono" aria-label="Что нужно">
+          <p class="form-note" id="form-note" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot mono">
+  <span>© Строительно-монтажная компания «Альянс», Тула</span>
+  <a href="#top">наверх ↑</a>
+</footer>
+
+<a class="float-call" href="tel:+74872580540">Позвонить</a>
+
+<script type="module" src="main.js?v=26"></script>
+</body>
+</html>
