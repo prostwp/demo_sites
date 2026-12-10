@@ -11,22 +11,42 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=30">
 <script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script>
 </head>
 <body>
 
-<header class="top">
+<header class="top" id="top-bar">
+  <div class="util">
+    <div class="wrap util-in">
+      <span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.4 4.5 8.5 4.5 8.5s4.5-5.1 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z"/></svg>Тула, ул. Болдина, 98, ТЦ «Магистраль», офис 104</span>
+      <span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm.75 6.2 2.6 1.5-.75 1.3-3.35-1.95V4h1.5v3.7Z"/></svg>Приём заказов 9:00–18:00</span>
+      <a href="mailto:inko-design@mail.ru"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.5H2a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5Zm.9 1.5L8 8.4 13.1 5H2.9Z"/></svg>inko-design@mail.ru</a>
+      <a class="util-r" href="tel:+79105815089">+7 (910) 581-50-89</a>
+    </div>
+  </div>
   <div class="wrap top-in">
-    <a class="logo" href="#top">Нико<i>·</i>Дизайн</a>
-    <nav class="nav" aria-label="Разделы">
+    <a class="logo" href="#top" aria-label="НИКО Дизайн — на главную">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="9" fill="#2342e0"/>
+        <rect x="9" y="8" width="22" height="24" rx="1.5" fill="none" stroke="#fff" stroke-width="2.4"/>
+        <path d="M20 8v24" stroke="#fff" stroke-width="2.4"/>
+        <path d="M22.2 10.5 28.8 9v20.5l-6.6 1.2Z" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M9 27.5h11" stroke="#fff" stroke-width="1.2" stroke-opacity=".6"/>
+      </svg>
+      <span class="logo-t"><b>НИКО Дизайн</b><small>окна и балконы · с 2005</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Разделы">
       <a href="#profiles">Профили</a>
       <a href="#balcony">Балконы</a>
       <a href="#mount">Монтаж</a>
       <a href="#clients">Клиенты</a>
       <a href="#contacts">Контакты</a>
     </nav>
-    <a class="top-phone" href="tel:+79606144040">+7 (960) 614-40-40</a>
+    <a class="top-phone" href="tel:+79606144040"><small>Звоните, 9–18</small>+7 (960) 614-40-40</a>
+    <a class="btn btn-main top-cta" href="#contacts"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5V11l7.5-7.5 2.5 2.5L4.5 13.5H2Zm8.5-11 1-1 2.5 2.5-1 1-2.5-2.5Z"/></svg>Вызвать замерщика</a>
+    <a class="call-ic" href="tel:+79606144040" aria-label="Позвонить +7 (960) 614-40-40"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.1 1.6 6 3.5c.4.4.4 1 0 1.4l-1 1c.7 1.6 2 2.9 3.6 3.6l1-1c.4-.4 1-.4 1.4 0l1.9 1.9c.4.4.4 1 0 1.4l-1.2 1.2c-.6.6-1.5.8-2.3.5C5.9 12.4 3.6 10.1 2.5 6.6c-.3-.8-.1-1.7.5-2.3l1.1-1.2c.4-.4 1-.4 1.4 0Z"/></svg></a>
+    <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
   </div>
 </header>
 
@@ -223,6 +243,6 @@
   </div>
 </footer>
 
-<script type="module" src="main.js?v=22"></script>
+<script type="module" src="main.js?v=30"></script>
 </body>
 </html>
