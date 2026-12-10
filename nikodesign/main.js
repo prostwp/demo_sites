@@ -1,4 +1,4 @@
-import { createModel, FINISH, PROFILE } from './model.js?v=22';
+import { createModel, FINISH, PROFILE } from './model.js?v=30';
 
 const $ = s => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -105,3 +105,14 @@ $('#lead-form').addEventListener('submit', e => {
   if (f.phone.value.replace(/\D/g, '').length < 10) { note.textContent = 'Укажите телефон — перезвоним.'; f.phone.focus(); return; }
   note.innerHTML = 'Это демо-версия сайта, заявки пока не отправляются. Позвоните: <a href="tel:+79606144040">+7 (960) 614-40-40</a>';
 });
+
+// шапка: тень и сворачивание служебной строки, подсветка текущего раздела, меню на телефоне
+const bar = $('#top-bar'), nav = $('#nav'), burger = $('.burger');
+addEventListener('scroll', () => bar.classList.toggle('scrolled', scrollY > 40), { passive: true });
+burger.addEventListener('click', () => { const o = nav.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }));
+const links = [...nav.querySelectorAll('a')];
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+links.forEach(a => { const t = document.querySelector(a.getAttribute('href')); if (t) spy.observe(t); });
