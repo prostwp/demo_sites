@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>НИКО Дизайн — пластиковые окна и балконы в Туле с 2005 года</title>
+<meta name="description" content="Пластиковые окна REHAU, VEKA, KBE и остекление балконов в Туле и области. Монтаж по ГОСТ, бесплатный вызов замерщика. Тула, ул. Болдина, 98, ТЦ «Магистраль».">
+<meta name="theme-color" content="#0a1220">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=6">
+<script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="#top"><b>НИКО<span>ДИЗАЙН</span></b><small>окна и балконы · Тула · с 2005</small></a>
+  <nav class="nav" aria-label="Разделы">
+    <a href="#inside">Профиль</a>
+    <a href="#balcony">Балконы</a>
+    <a href="#mount">Монтаж</a>
+    <a href="#contacts">Контакты</a>
+  </nav>
+  <a class="top-phone" href="tel:+79606144040">+7 (960) 614-40-40</a>
+  <a class="btn btn-warm btn-sm" href="#contacts">Вызвать замерщика</a>
+</header>
+
+<main>
+  <section id="top" class="hero">
+    <div class="scene">
+      <canvas id="win" aria-label="3D-окно: зимняя ночь за стеклом"></canvas>
+
+      <div class="temp temp-in" aria-live="polite"><span class="t-num" id="t-in">+22°</span><span class="t-lab">в комнате</span></div>
+      <div class="temp temp-out"><span class="t-num">−18°</span><span class="t-lab">на улице, Тула</span></div>
+
+      <div class="hero-copy">
+        <h1>Между вами<br>и морозом —<br><em><span id="h-mm">70</span> мм</em></h1>
+        <p>Пластиковые окна и балконы в Туле с 2005 года. Подберём профиль под ваш дом, смонтируем по ГОСТ. Замерщик приедет бесплатно.</p>
+      </div>
+
+      <div class="handle" role="group" aria-label="Положение ручки окна">
+        <button type="button" data-mode="closed" aria-pressed="true"><i class="hd hd-closed"></i>Закрыто</button>
+        <button type="button" data-mode="tilt" aria-pressed="false"><i class="hd hd-tilt"></i>Проветривание</button>
+        <button type="button" data-mode="open" aria-pressed="false"><i class="hd hd-open"></i>Открыто</button>
+      </div>
+      <p class="frost-note" id="frost-note">При таком стеклопакете в мороз стекло может замерзать по краям</p>
+    </div>
+
+    <div class="dock" id="config" aria-label="Соберите окно">
+      <div class="dk">
+        <span class="dk-l">Створки</span>
+        <div class="seg" data-key="sashes">
+          <button type="button" data-v="1" aria-pressed="false">1</button>
+          <button type="button" data-v="2" aria-pressed="true">2</button>
+          <button type="button" data-v="3" aria-pressed="false">3</button>
+        </div>
+      </div>
+      <div class="dk">
+        <span class="dk-l">Профиль</span>
+        <div class="seg" data-key="profile">
+          <button type="button" data-v="58" aria-pressed="false">58 мм<small>3 камеры</small></button>
+          <button type="button" data-v="70" aria-pressed="true">70 мм<small>5 камер</small></button>
+          <button type="button" data-v="82" aria-pressed="false">82 мм<small>6 камер</small></button>
+        </div>
+      </div>
+      <div class="dk">
+        <span class="dk-l">Стеклопакет</span>
+        <div class="seg" data-key="glass">
+          <button type="button" data-v="one" aria-pressed="false">1-камерный<small>2 стекла</small></button>
+          <button type="button" data-v="two" aria-pressed="true">2-камерный<small>3 стекла</small></button>
+          <button type="button" data-v="energy" aria-pressed="false">Энерго<small>3 стекла + напыление</small></button>
+        </div>
+      </div>
+      <div class="dk">
+        <span class="dk-l">Цвет — <b id="fin-name">Белый</b></span>
+        <div class="swatches" data-key="finish"></div>
+      </div>
+      <div class="dk dk-meter">
+        <div class="meter"><span>Тепло</span><i><b id="m-warm"></b></i></div>
+        <div class="meter"><span>Тишина</span><i><b id="m-quiet"></b></i></div>
+      </div>
+      <div class="dk dk-cta"><a class="btn btn-warm" href="#contacts" id="calc-btn">Рассчитать это окно</a></div>
+    </div>
+  </section>
+
+  <section id="inside" class="inside">
+    <div class="wrap inside-grid">
+      <div class="inside-text">
+        <p class="kick">Что внутри профиля</p>
+        <h2>Тепло держат <em><span id="cham-n">5</span> <span id="cham-w">камер</span></em>, а&nbsp;не реклама</h2>
+        <p>Чем шире профиль, тем больше в нём воздушных камер и тем дальше холод от комнаты. Внутри — стальное армирование, чтобы створка не провисала, и контуры уплотнителя, чтобы не дуло. Подберём профиль под ваш дом: для хрущёвки, панели и частного дома решения разные.</p>
+        <ul class="facts">
+          <li><b id="f-depth">70 мм</b><span>монтажная глубина</span></li>
+          <li><b id="f-cham">5</b><span>камеры в профиле</span></li>
+          <li><b id="f-glass">3</b><span>стекла в пакете</span></li>
+        </ul>
+      </div>
+      <figure class="cut" aria-label="Разрез профиля окна">
+        <svg id="cut" viewBox="0 0 520 520" role="img" aria-labelledby="cut-t"><title id="cut-t">Схематичный разрез оконного профиля</title></svg>
+        <figcaption>схема разреза · <span id="cut-cap">70 мм · 5 камер</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="brands" aria-label="Профили, с которыми работаем">
+    <div class="brands-row" data-dir="1"><span>REHAU</span><span>VEKA</span><span>KBE</span><span>SATELS</span><span>GUT WERK</span><span>PROVEDAL</span><span>TROCAL</span><span>SLIDORS</span></div>
+    <div class="brands-row" data-dir="-1"><span>SLIDORS</span><span>TROCAL</span><span>PROVEDAL</span><span>GUT WERK</span><span>SATELS</span><span>KBE</span><span>VEKA</span><span>REHAU</span></div>
+  </div>
+
+  <section id="balcony" class="balcony">
+    <div class="wrap">
+      <p class="kick dark">Балконы и лоджии</p>
+      <h2>Холодный или тёплый — <em>решите на замере</em></h2>
+      <div class="bal-grid">
+        <article class="bal bal-cold">
+          <span class="bal-t">чуть теплее улицы</span>
+          <h3>Холодное остекление</h3>
+          <p>Лёгкие раздвижные рамы SLIDORS: не нагружают плиту балкона, экономят место, защищают от ветра, снега и пыли. Подходит для панельных домов и хрущёвок.</p>
+          <ul><li>раздвижные створки</li><li>балкон чистый круглый год</li><li>самый недорогой вариант</li></ul>
+        </article>
+        <article class="bal bal-warm">
+          <span class="bal-t">как в комнате</span>
+          <h3>Тёплое остекление</h3>
+          <p>ПВХ-профиль и двухкамерный стеклопакет, как у окон в квартире. Балкон становится частью дома: кабинет, зимний сад или место для сушки белья.</p>
+          <ul><li>профиль REHAU, VEKA, KBE</li><li>двухкамерный стеклопакет</li><li>отделка балкона пластиком</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="mount" class="mount">
+    <div class="wrap">
+      <div class="mount-head">
+        <p class="kick">Монтаж</p>
+        <h2>Половина тепла — <em>в&nbsp;установке</em></h2>
+        <p>Даже дорогое окно будет «гулять» и промерзать, если его поставить с нарушениями. Поэтому мы монтируем по ГОСТ, а не «как быстрее».</p>
+      </div>
+      <ol class="steps">
+        <li><span>01</span><b>Приёмка</b><p>Проверяем окна при доставке на брак и повреждения, подписываем акт приёма-сдачи.</p></li>
+        <li><span>02</span><b>Подготовка проёма</b><p>Снимаем старые рамы, зачищаем стены, герметизируем наружный шов против конденсата и грибка.</p></li>
+        <li><span>03</span><b>Установка по уровню</b><p>Окно строго по горизонтали и вертикали, шов между рамой и стеной не больше 3&nbsp;см.</p></li>
+        <li><span>04</span><b>Утепление шва</b><p>Мелкопористая монтажная пена и изоляция стыков, чтобы не дуло по периметру.</p></li>
+        <li><span>05</span><b>Проверка</b><p>Регулируем фурнитуру: створка открывается, откидывается и закрывается без усилий.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="trust">
+    <div class="wrap">
+      <div class="trust-head">
+        <p class="kick dark">Нам доверяют с 2005 года</p>
+        <h2>Школы, больницы <em>и&nbsp;банки</em></h2>
+      </div>
+      <ul class="clients">
+        <li>Гимназия №30</li><li>Лицей №4</li><li>Школа №24</li><li>МОУ СОШ №13</li><li>МОУ СОШ №34</li><li>МБОУ №105</li><li>МБОУ №8, №16, №74, №2</li>
+        <li>Городская больница №13</li><li>Горбольница №10</li><li>Масловская больница</li><li>Кожно-венерологический диспансер</li>
+        <li>Сбербанк России</li><li>Банк «Пушкино», Тульский филиал</li><li>МСК «Вирмед»</li>
+        <li>ОАО «ЦКБА»</li><li>Тульское ГАТП №2</li><li>ТД «АвтоАльянс»</li><li>«Тулстройконструкция», ТЦ «Победа»</li><li>УЗМС №2</li>
+      </ul>
+      <div class="quotes">
+        <blockquote><p>Заказали окна REHAU при капремонте квартиры. Сделали быстро и качественно, даже немного раньше срока. Мастера аккуратные, а главное — довольны ценой.</p><cite>Ольга Алексеевна, Тула</cite></blockquote>
+        <blockquote><p>Менеджеры помогли выбрать окно под мои запросы и уложились в запланированную сумму. Мастера — профессионалы и вежливые. Буду менять другое окно — обращусь снова.</p><cite>Иван Леонидович, Ленинский район</cite></blockquote>
+        <blockquote><p>Зимой было очень тепло, никаких сквозняков. Была небольшая задержка с доставкой, но летом все меняют окна.</p><cite>Сергей, Щёкино</cite></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacts" class="contacts">
+    <div class="wrap contacts-grid">
+      <div>
+        <p class="kick">Бесплатный вызов замерщика</p>
+        <h2>Точную цену назовём <em>после замера</em></h2>
+        <p class="lead">Стоимость зависит от размеров, профиля, фурнитуры и монтажа. Замерщик приедет, всё посчитает на месте, и цена в договоре не изменится при оплате.</p>
+        <div class="phones">
+          <a href="tel:+79606144040">+7 (960) 614-40-40</a>
+          <a href="tel:+79105815089">+7 (910) 581-50-89</a>
+        </div>
+        <dl class="cinfo">
+          <div><dt>Офис</dt><dd>Тула, ул. Болдина, 98, офис 104, ТЦ «Магистраль», 1 этаж</dd></div>
+          <div><dt>Приём заказов</dt><dd>9:00–18:00</dd></div>
+          <div><dt>Почта</dt><dd><a href="mailto:inko-design@mail.ru">inko-design@mail.ru</a></dd></div>
+        </dl>
+      </div>
+      <form class="form" id="lead-form" novalidate>
+        <h3>Ваше окно</h3>
+        <p class="cfg" id="cfg-summary"></p>
+        <label>Телефон<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" required></label>
+        <label>Сколько окон и где<input name="what" placeholder="Например: 3 окна в панельном доме, Пролетарский район"></label>
+        <button class="btn btn-warm btn-block" type="submit">Перезвоните мне</button>
+        <p class="note" id="form-note" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© Группа компаний «НИКО Дизайн», пластиковые окна в Туле, 2005–2026</span>
+  <a href="tel:+79606144040">+7 (960) 614-40-40</a>
+</footer>
+
+<script type="module" src="main.js?v=6"></script>
+</body>
+</html>
