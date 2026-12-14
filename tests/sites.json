@@ -1,0 +1,27 @@
+{
+  "offset": {
+    "path": ".",
+    "assets": ["_portfolio"],
+    "type": "demo",
+    "pending": true,
+    "pages": ["index.html"],
+    "smoke": { "field": "#company", "output": "#sign span", "container": "#sign" }
+  },
+  "niko": {
+    "path": "nikodesign",
+    "type": "demo",
+    "pages": ["index.html"],
+    "smoke": {
+      "canvas": "#model",
+      "button": "[data-mode=tilt]",
+      "attribute": "aria-pressed",
+      "expected": "true"
+    }
+  },
+  "vet": {
+    "path": "verni-druzya",
+    "type": "demo",
+    "pages": ["index.html"],
+    "smoke": { "button": "a.logo[href='#top']", "hash": "#top" }
+  }
+}

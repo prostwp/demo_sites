@@ -1,0 +1,19 @@
+{
+  "name": "portfolio-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node tests/check.js",
+    "update-baseline": "node tests/check.js --update"
+  },
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "impeccable": "4.13.14",
+    "lighthouse": "13.8.0",
+    "linkedom": "0.18.15",
+    "mime-types": "3.0.2",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0"
+  }
+}
