@@ -28,10 +28,15 @@ const rows = [],
   engines = {}
 function row(label) {
   const issues = []
-  const add = (check, message, status = 'fail') => {
+  const add = (check, message, status = 'fail', element) => {
     message = redact(message)
-    if (issues.some((i) => i.check === check && i.message === message && i.status === status)) return
-    issues.push({ check, message, status })
+    if (
+      issues.some(
+        (i) => i.check === check && i.message === message && i.status === status && i.element === element,
+      )
+    )
+      return
+    issues.push({ check, message, status, element })
     if (status === 'fail') console.error('FAIL', label, check, message)
   }
   return { label, issues, add }

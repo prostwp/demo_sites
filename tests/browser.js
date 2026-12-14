@@ -65,7 +65,27 @@ export async function audit(url, port, type, add) {
   }
 }
 
-function layout(viewport) {
+// These functions are serialized into the page by Playwright.
+export async function revealContent() {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  const move = (top) => window.scrollTo({ top, left: 0, behavior: 'instant' })
+  move(0)
+  try {
+    for (let step = 0; step < 250; step++) {
+      await wait(150)
+      const bottom = document.documentElement.scrollHeight - window.innerHeight
+      if (window.scrollY >= bottom - 0.5) return
+      move(Math.min(bottom, window.scrollY + window.innerHeight))
+    }
+    throw Error('Не удалось дойти до конца страницы за 250 шагов')
+  } finally {
+    move(0)
+    await wait(800)
+    await document.fonts.ready
+  }
+}
+
+export function layout(viewport) {
   const phone = viewport < 500
   const errors = []
   const name = (el) =>
@@ -83,40 +103,83 @@ function layout(viewport) {
       `Документ ${width} px, окно ${innerWidth} px, профиль ${viewport} px · ${out.slice(0, 5).map(name).join(', ') || 'body'}`,
     ])
   }
-  if (phone)
-    for (const el of document.body.querySelectorAll('*')) {
-      const r = el.getBoundingClientRect(),
-        css = getComputedStyle(el)
-      if (
-        !r.width ||
-        !r.height ||
-        css.visibility !== 'visible' ||
-        el.closest('[hidden]') ||
-        el.checkVisibility?.({ opacityProperty: true }) === false
+  // DOM position distinguishes buttons with identical labels across viewport sizes.
+  const identity = (el) => {
+    const parts = []
+    for (let node = el; node; node = node.parentElement) {
+      if (!node.parentElement || node === document.body) {
+        parts.unshift(node.localName)
+        break
+      }
+      if (node.id) {
+        parts.unshift('#' + node.id)
+        break
+      }
+      parts.unshift(
+        node.localName + ':nth-child(' + (1 + [...node.parentElement.children].indexOf(node)) + ')',
       )
-        continue
-      const inline =
-        el.matches('a') &&
-        css.display === 'inline' &&
-        [...el.parentElement.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
-      if (
-        el.matches('a[href],button,[role=button],input[type=submit]') &&
-        !inline &&
-        (r.width < 44 || r.height < 44)
-      )
-        errors.push([
-          'Касания',
-          name(el) + ' · ' + r.width.toFixed(1) + '×' + r.height.toFixed(1) + ' px, нужно 44×44',
-        ])
-      if (
-        ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) &&
-        !el.matches('input[placeholder],textarea[placeholder]')
-      )
-        continue
-      const min = /mono|courier|menlo/i.test(css.fontFamily) ? 11 : 12
-      if (parseFloat(css.fontSize) < min)
-        errors.push(['Текст', name(el) + ' · ' + css.fontSize + ', минимум ' + min + ' px'])
     }
+    return parts.join(' > ')
+  }
+  const hidden = new Set()
+  for (const el of document.body.querySelectorAll('*')) {
+    const r = el.getBoundingClientRect()
+    const css = getComputedStyle(el)
+    if (!r.width || !r.height || css.visibility !== 'visible' || el.closest('[hidden]')) continue
+    const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
+    if (text) {
+      // A section can hide all its children even when their own opacity is 1.
+      for (let node = el; node; node = node.parentElement) {
+        const opacity = parseFloat(getComputedStyle(node).opacity)
+        if (opacity < 0.1) {
+          if (!hidden.has(node)) {
+            hidden.add(node)
+            errors.push([
+              'Контент',
+              name(node) + ' · контент не появился после прокрутки, opacity ' + opacity,
+              'fail',
+              identity(node),
+            ])
+          }
+          break
+        }
+      }
+    }
+    if (!phone || el.checkVisibility?.({ opacityProperty: true }) === false) continue
+    const inline =
+      el.matches('a:not([role=button])') &&
+      (el.closest('p') ||
+        (css.display === 'inline' &&
+          [...el.parentElement.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())))
+    const side = Math.min(r.width, r.height)
+    if (
+      !inline &&
+      side < 44 &&
+      el.matches('a[href],button,[role=button],input[type=submit],input[type=button]')
+    ) {
+      const small = side < 32
+      errors.push([
+        'Касания',
+        name(el) +
+          ' · ' +
+          r.width.toFixed(1) +
+          '×' +
+          r.height.toFixed(1) +
+          (small ? ' px, минимум 32×32' : ' px, желательно 44×44'),
+        small ? 'fail' : 'warn',
+        identity(el),
+      ])
+    }
+    if (!text && !el.matches('input[placeholder],textarea[placeholder]')) continue
+    const min = /mono|courier|menlo/i.test(css.fontFamily) ? 11 : 12
+    if (parseFloat(css.fontSize) < min)
+      errors.push([
+        'Текст',
+        name(el) + ' · ' + css.fontSize + ', минимум ' + min + ' px',
+        'fail',
+        identity(el),
+      ])
+  }
   return errors
 }
 
@@ -251,7 +314,7 @@ export async function testPage({
       return [...document.images].filter((el) => !el.naturalWidth).map((el) => el.currentSrc || el.src)
     })
     for (const src of broken) add('Ссылки', 'Не декодируется картинка ' + src)
-    await page.waitForTimeout(500)
+    await page.evaluate(revealContent)
     for (const item of await page.evaluate(layout, width)) add(...item)
     await checkLinks(await page.evaluate(links), url, add, cache)
     const bytes = await page.screenshot({

@@ -10,6 +10,7 @@ const esc = (value) =>
 const checks = [
   'Запуск',
   'Ширина',
+  'Контент',
   'JS',
   'Сеть',
   'Ресурсы',
@@ -24,6 +25,34 @@ function details(issues) {
     .map((i) => `<p class="${i.status}"><strong>${esc(i.check)}</strong> · ${esc(i.message)}</p>`)
     .join('')
 }
+function deviceDetails(results) {
+  const groups = new Map()
+  for (const r of results) {
+    for (const issue of r.issues) {
+      const key = JSON.stringify([issue.check, issue.status, issue.element || issue.message])
+      if (!groups.has(key)) groups.set(key, { ...issue, variants: new Map(), anchors: [] })
+      const group = groups.get(key)
+      if (!group.variants.has(issue.message)) group.variants.set(issue.message, [])
+      group.variants.get(issue.message).push(r.name)
+      group.anchors.push(r.key + '-' + issue.check + '-' + issue.status)
+    }
+  }
+  const seen = new Set()
+  return [...groups.values()]
+    .sort((a, b) => Number(b.status === 'fail') - Number(a.status === 'fail'))
+    .map((group) => {
+      const anchors = group.anchors
+        .filter((key) => !seen.has(key) && seen.add(key))
+        .map((key) => `<span id="${esc(key)}"></span>`)
+        .join('')
+      const lines = [...group.variants].map(
+        ([message, names]) => `${esc(message)} — ${esc(names.join(', '))}`,
+      )
+      return `<p class="${group.status}" title="${esc(group.element || '')}">${anchors}<strong>${esc(group.check)}</strong> · ${lines.join(' / ')}</p>`
+    })
+    .join('')
+}
+
 export function report(out, data) {
   const { rows, versions, seconds } = data
   let html = `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -67,7 +96,9 @@ export function report(out, data) {
           const skip = r.width >= 500 && ['Касания', 'Текст'].includes(c)
           html += skip
             ? '<td>—</td>'
-            : `<td class="${status}"><a href="#${r.key}">${status === 'unknown' ? '?' : status.toUpperCase()}</a></td>`
+            : hits.length
+              ? `<td class="${status}"><a href="#${esc(r.key + '-' + c + '-' + status)}">${status.toUpperCase()}</a></td>`
+              : `<td class="${status}">${status === 'unknown' ? '?' : status.toUpperCase()}</td>`
         }
         html += '</tr>'
       }
@@ -78,7 +109,7 @@ export function report(out, data) {
           .map((r) => `<a href="${r.image}">${esc(r.name)}<img src="${r.image}" alt="${esc(r.name)}"></a>`)
           .join('') +
         '</div>'
-      for (const r of results) html += `<div id="${r.key}"><h4>${esc(r.name)}</h4>${details(r.issues)}</div>`
+      html += deviceDetails(results)
     }
     html += '</section>'
   }
