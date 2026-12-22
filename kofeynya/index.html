@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2F5A3A">
+<title>Вторая чашка, концепт сайта кофейни</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=12">
+<script defer src="menu.js?v=12"></script>
+<script defer src="scene.js?v=12"></script>
+<script defer src="order.js?v=12"></script>
+</head>
+<body>
+<main>
+<section id="stage" aria-label="Напитки">
+ <div id="scenes" aria-hidden="true"></div>
+ <header>
+  <a class="brand" href="./"><svg viewBox="0 0 56 52" fill="currentColor" aria-hidden="true">
+ <g transform="rotate(-12 28 26)">
+ <path d="M5 6h35v4c17-6 15 14-2 12Q34 29 22 29T5 6m35 8-1 5q13-3 1-5" fill-rule="evenodd"/>
+ <path d="M6 22q16 22 35 3c17-5 15 14-3 12C30 52 6 46 6 22m35 7-1 5q13-4 1-5" fill-rule="evenodd"/>
+ </g></svg><span>Вторая чашка</span></a>
+  <nav class="links" aria-label="Разделы"><a href="#menu">Меню</a><a href="#inside">Из чего</a><a href="#place">Где мы</a></nav>
+  <button type="button" id="cart" aria-haspopup="dialog" hidden><span id="count"></span><b id="sumtop"></b></button>
+ </header>
+ <section id="info" aria-live="polite">
+  <h1>Матча со льдом</h1>
+  <p class="mix">Матча, молоко, взбитые сливки, лёд</p>
+  <p class="price">320 ₽</p>
+ </section>
+ <button id="open" hidden>Собрать</button>
+ <form id="panel" hidden aria-label="Соберите свой напиток">
+  <h2>Соберите свой</h2>
+  <button type="button" id="close" aria-label="Закрыть">×</button>
+  <div id="options"></div>
+  <div class="buy">
+   <div class="qty"><button type="button" data-q="-1" aria-label="Меньше">−</button><output id="qty">1</output><button type="button" data-q="1" aria-label="Больше">+</button></div>
+   <button id="add">В заказ, <span id="total">320 ₽</span></button>
+  </div>
+  <p id="demo" role="status"></p>
+ </form>
+ <p class="note">Концепт сайта. Изображения: визуализация, цены примерные</p>
+ <nav id="dots" aria-label="Напитки" hidden></nav>
+ <div id="intro" aria-hidden="true">Вторая чашка</div>
+ <noscript><img class="still" src="img/matcha_cup.webp" alt="Матча со льдом"><ul class="plain"><li>Лавандовый раф, 290 ₽</li><li>Матча со льдом, 320 ₽</li><li>Бамбл с апельсином, 310 ₽</li><li>Вишнёвый раф, 300 ₽</li><li>Мокко с шоколадом, 330 ₽</li></ul></noscript>
+</section>
+<section id="menu" aria-labelledby="mt">
+ <div class="head"><h2 id="mt" class="rise">Меню</h2><div id="filter" role="group" aria-label="Что показать"></div></div>
+ <div id="cards"></div>
+</section>
+<section id="inside" aria-labelledby="it">
+ <h2 id="it" class="rise">Всё вкусное попадает в&nbsp;стакан</h2>
+ <div id="stuff"></div>
+</section>
+<div id="run" aria-hidden="true"></div>
+<section id="story" aria-label="О кофейне"><p>Первая чашка нужна, чтобы проснуться. Вторая, чтобы никуда не спешить. Ради второй мы и открылись.</p></section>
+<section id="place" aria-labelledby="pt">
+ <h2 id="pt" class="rise">Ждём на&nbsp;вторую</h2>
+ <dl><div><dt>Адрес</dt><dd>ул. Примерная, 12</dd></div><div><dt>Открыто</dt><dd>Каждый день, 8:00–21:00</dd></div><div><dt>Телефон</dt><dd>+7 900 000-00-00</dd></div></dl>
+ <div id="row" aria-hidden="true"></div>
+</section>
+</main>
+<dialog id="order" aria-labelledby="ot">
+ <button type="button" id="shut" aria-label="Закрыть заказ">×</button>
+ <div class="left">
+  <h2 id="ot">Ваш заказ</h2>
+  <p id="empty">Пока пусто. Соберите напиток или возьмите десерт.</p>
+  <ul id="lines"></ul>
+  <p id="grand" hidden><span>Итого</span><b></b></p>
+  <p id="said" class="sr" role="status"></p>
+ </div>
+ <form id="who" hidden autocomplete="off">
+  <h3>Кому и когда</h3>
+  <div class="two">
+   <label>Имя<input name="name" maxlength="40"></label>
+   <label>Заберу к<input name="time" type="time"></label>
+  </div>
+  <label>Комментарий<textarea name="note" rows="2" maxlength="500"></textarea></label>
+  <h3>Такое сообщение получит кофейня</h3>
+  <pre id="msg"></pre>
+  <button type="submit">Скопировать заказ</button>
+  <p class="demo">Это демо: заказ никуда не отправляется.</p>
+ </form>
+</dialog>
+<p id="said2" class="sr" role="status"></p>
+<footer><span>Концепт сайта, кофейни «Вторая чашка» не существует. Изображения: визуализация, цены, адрес и телефон примерные.</span><span>OFFSET, сайты для малого бизнеса</span></footer>
+</body>
+</html>
