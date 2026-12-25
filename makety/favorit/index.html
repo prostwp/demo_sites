@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Откатные ворота в Санкт-Петербурге | Центр ворот «Фаворит»</title>
+<meta name="description" content="Откатные ворота собственного производства в Санкт-Петербурге: выберите ширину проезда, высоту и зашивку и посмотрите цену комплекта. Замер, установка, сервис.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script>
+</head>
+<body class="favorit">
+<a class="skip" href="#zayavka">К заявке</a>
+<header class="top w"><a class="logo" href="#top">Центр ворот <b>Фаворит</b></a>
+<nav><a href="#raboty">Работы</a><a href="#usloviya">Как работаем</a><a href="#adres">Адрес</a></nav>
+<a class="tel" href="tel:88002227141">8 800-222-71-41</a></header>
+<section class="hero" id="top">
+  <h1 class="w">Откатные ворота в&nbsp;Петербурге под&nbsp;ваш проезд</h1>
+  <div class="stage"><canvas id="model" role="img" aria-label="Откатные ворота с забором и домом, можно поворачивать"></canvas><img class="still" src="img/still.jpg" alt="Откатные ворота, визуализация">
+    <button type="button" class="open only3d" id="open">Открыть</button><span class="viz">Визуализация</span></div>
+  <div class="panel w">
+    <div class="set"><p>Проезд до, м</p><div class="ch" id="wd" role="group" aria-label="Ширина проезда"></div></div>
+    <div class="set"><p>Высота до, м</p><div class="ch" id="hd" role="group" aria-label="Высота ворот"></div></div>
+    <div class="set"><p>Зашивка</p><div class="ch" id="fill" role="group" aria-label="Зашивка полотна"></div></div>
+    <div class="set only3d"><p>Цвет, любой RAL</p><div class="ral" id="ral" role="group" aria-label="Цвет"></div></div>
+    <div class="ser" id="ser"></div>
+    <div class="buy"><a class="btn" href="#zayavka" id="go">Пригласить инженера</a><p class="small">Цена комплекта: полотно, шина, роликовые опоры, ловители и&nbsp;направляющие. Установку и&nbsp;привод посчитает инженер.</p></div>
+  </div>
+</section>
+
+<main>
+<section class="works w" id="raboty"><h2>Ковка, решётка, профлист</h2><div class="gal"><figure><img src="img/w1.jpg" alt="" loading="lazy"><figcaption>Откатные ворота с&nbsp;кованым рисунком</figcaption></figure><figure><img src="img/w2.jpg" alt="" loading="lazy"><figcaption>Распашные ворота, ковка</figcaption></figure><figure><img src="img/w3.jpg" alt="" loading="lazy"><figcaption>Откатные ворота из&nbsp;профлиста и&nbsp;калитка</figcaption></figure><figure><img src="img/w4.jpg" alt="" loading="lazy"><figcaption>Комбинированная зашивка: профлист и&nbsp;решётка сверху</figcaption></figure><figure><img src="img/w5.jpg" alt="" loading="lazy"><figcaption>Решётка на&nbsp;въезде предприятия</figcaption></figure><figure><img src="img/w6.jpg" alt="" loading="lazy"><figcaption>Белый профлист, проём с&nbsp;кирпичными столбами</figcaption></figure></div></section>
+<section class="terms" id="usloviya"><div class="w"><h2>Как работаем</h2><ul><li><b>Замеряет инженер</b><span>Он&nbsp;же подбирает серию и&nbsp;привод</span></li><li><b>3&nbsp;года гарантии</b><span>На&nbsp;продукцию и&nbsp;на&nbsp;работу мастеров</span></li><li><b>Любой цвет RAL</b><span>Грунт в&nbsp;два слоя и&nbsp;эмаль Temadur в&nbsp;два слоя</span></li><li><b>Чиним и&nbsp;чужие</b><span>Обслуживаем ворота, которые ставили другие компании</span></li></ul></div></section>
+<section class="book w" id="zayavka">
+  <form id="form" novalidate><h2>Пригласить инженера на&nbsp;замер</h2>
+    <label>Телефон<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7"></label>
+    <label>Какие ворота нужны<textarea name="msg" rows="3"></textarea></label>
+    <button class="btn" type="submit">Жду звонка</button>
+    <p class="small" id="fnote" role="status">Это макет сайта: отправка заявок отключена.</p></form>
+  <div class="where" id="adres"><h2>Выставочный зал</h2><ul><li><a class="map" href="https://yandex.ru/maps/?text=Санкт-Петербург,%20ул.%20Кузнецовская,%2022" target="_blank" rel="noopener">ул. Кузнецовская, 22</a><span>Метро «Парк Победы», пн–пт с&nbsp;10&nbsp;до&nbsp;18</span></li></ul><p class="phones"><a href="tel:88002227141">8 800-222-71-41</a><a href="tel:+78126777141">+7 (812) 677-71-41</a><a href="mailto:info@centr-vorot.com">info@centr-vorot.com</a></p></div>
+</section>
+</main>
+<footer class="w"><p>Цены комплектов взяты из&nbsp;таблиц на&nbsp;сайте centr-vorot.com, перед заказом их&nbsp;подтверждает менеджер. Дом и&nbsp;двор на&nbsp;визуализации условные. Не&nbsp;публичная оферта.</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

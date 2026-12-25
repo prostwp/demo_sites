@@ -1,0 +1,40 @@
+@font-face{font-family:Ruble;src:url(fonts/ruble.woff2) format("woff2");font-display:swap;unicode-range:U+20BD}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--f),Ruble,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--hf,var(--f)),Ruble,system-ui,sans-serif;font-weight:var(--hw);line-height:1.08;letter-spacing:var(--hs,-.022em);text-wrap:balance}
+h2{font-size:clamp(25px,3vw,44px)}
+a{color:inherit}ul,ol{list-style:none;padding:0}img{display:block;max-width:100%}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:var(--acc);color:var(--on);padding:10px 16px}
+.w{width:min(1360px,100% - 80px);margin-inline:auto}
+.tel{text-decoration:none;font-weight:600;white-space:nowrap}
+.stage{position:relative}.stage canvas,.stage .still{position:absolute;inset:0;width:100%;height:100%}
+.stage canvas{cursor:grab;touch-action:pan-y}.stage canvas:active{cursor:grabbing}.stage .still{display:none;object-fit:contain}
+.flat .stage canvas{display:none}.flat .stage .still{display:block}.flat .only3d{display:none!important}
+.viz{position:absolute;font-size:12px;opacity:.7;pointer-events:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border:0;border-radius:var(--r);background:var(--acc);color:var(--on);font-weight:600;font-size:18px;text-decoration:none}
+.btn:hover{filter:brightness(1.07)}
+section{scroll-margin-top:20px}
+.works{padding-top:80px}.gal{display:grid;gap:26px 20px;margin-top:28px;grid-template-columns:repeat(3,1fr)}
+.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}figcaption{margin-top:9px;font-size:16px;color:var(--dim)}
+.terms{margin-top:80px}.terms ul{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:28px}
+.terms b{display:block;font-family:var(--hf,var(--f)),Ruble;font-size:clamp(21px,2.1vw,30px);font-weight:var(--hw);line-height:1.15;margin-bottom:6px;letter-spacing:var(--hs,-.02em)}.terms span{color:var(--dim)}
+.book{display:grid;grid-template-columns:1fr 1fr;gap:72px;padding:80px 0 60px}
+form{display:grid;gap:14px;align-content:start}label{display:grid;gap:5px;font-size:15px;color:var(--dim)}
+input,textarea{width:100%;border:1px solid var(--line);background:var(--field,#fff);border-radius:var(--r);padding:13px 15px;font-size:17px;color:var(--ink);resize:vertical}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);height:32px}
+.small{font-size:12px;color:var(--dim)}.small.bad{color:var(--err,#c2352c);font-size:15px}
+.where ul{margin-top:18px}.where li{display:grid;gap:2px;padding:14px 0;border-top:1px solid var(--line)}.where li:last-child{border-bottom:1px solid var(--line)}
+.map{font-size:19px;font-weight:600;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--dim)}.where span{color:var(--dim)}
+.phones{display:grid;gap:6px;margin-top:20px;font-size:19px;font-weight:600}.phones a{text-decoration:none}.phones a[href^=mail]{font-weight:400;font-size:17px}
+footer{padding:20px 0 32px;font-size:12px;color:var(--dim)}
+@media (max-width:900px){
+  body{font-size:16px}.w{width:calc(100% - 36px)}.btn{width:100%;min-height:52px}
+  .works{padding-top:54px}.gal{display:flex;gap:12px;margin:18px -18px 0;padding:0 18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:18px;scrollbar-width:none}.gal::-webkit-scrollbar{display:none}
+  .gal figure{flex:0 0 82%;scroll-snap-align:start}figcaption{font-size:15px}
+  .terms{margin-top:54px}.terms ul{grid-template-columns:1fr 1fr;gap:22px 16px;margin-top:20px}.terms span{font-size:15px;line-height:1.4;display:block}
+  .book{grid-template-columns:1fr;gap:46px;padding:54px 0 40px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
