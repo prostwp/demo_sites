@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1a1c2b">
+<title>Дом «Изгиб»: зайдите в квартиру до сдачи дома</title><meta name="description" content="Концепт сайта для застройщика: выберите этаж башни и пройдите по квартире прямо в браузере.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a1c2b'/%3E%3Cpath d='M6 11c6-5 9 5 14 0s5-2 6 0M6 17c6-5 9 5 14 0s5-2 6 0M6 23c6-5 9 5 14 0s5-2 6 0' stroke='%23ffc9b8' stroke-width='2' fill='none'/%3E%3C/svg%3E"><link rel="preload" href="fonts/unbounded-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script></head>
+<body data-mode="load">
+<canvas id="c" aria-label="Трёхмерная модель дома и квартиры"></canvas>
+<header><a class="logo" href="./" aria-label="Изгиб, на главную"><svg viewBox="0 0 44 28" aria-hidden="true"><path d="M2 6c8-7 16 7 24 0s12-3 16 0M2 14c8-7 16 7 24 0s12-3 16 0M2 22c8-7 16 7 24 0s12-3 16 0"/></svg><span>изгиб</span></a></header>
+<section id="intro"><h1>Зайдите в&nbsp;квартиру, пока дом ещё строят</h1><p>Выберите этаж на&nbsp;панели лифта или нажмите прямо на&nbsp;дом.</p></section>
+<nav id="lift" aria-label="Этажи"><output id="disp">—</output><div id="btns"></div></nav>
+<aside id="card" aria-live="polite"><p class="k" id="cf"></p><h2 id="ct"></h2><p id="cn"></p><p id="cp"></p><button class="go" id="enter">Зайти в&nbsp;квартиру</button></aside>
+<div id="step"><button id="dn" aria-label="Этажом ниже">−</button><input id="rng" type="range" min="2" max="36" value="24" aria-label="Этаж"><button id="up" aria-label="Этажом выше">+</button></div>
+<div id="turn" role="group" aria-label="Повернуть дом"><button id="tl" aria-label="Повернуть дом влево"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button><span>Тяните, чтобы повернуть дом</span><button id="tr" aria-label="Повернуть дом вправо"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button></div>
+<div id="alt" aria-hidden="true"><b>0</b><span>метров над&nbsp;рекой</span></div>
+<section id="room"><p class="k" id="rk"></p><h2 id="rt"></h2><p id="rp"></p></section>
+<div id="bar"><div id="chips" role="group" aria-label="Комнаты"></div></div>
+<div id="fin" role="group" aria-label="Отделка"></div>
+<div id="plan"><svg viewBox="-10.4 -8 20.8 14.6" role="img" aria-label="План квартиры. Нажмите, чтобы перейти"></svg></div>
+<div id="acts"><button id="out">К дому</button><button class="go" id="want">Хочу эту квартиру</button></div>
+<p id="note">Концепт. Дом, планировки и цены вымышлены.</p>
+<p id="hint"></p>
+<dialog id="dlg"><form method="dialog" novalidate><h2>Показ квартиры</h2><dl id="sum"></dl><label>Телефон<input id="tel" type="tel" name="tel" autocomplete="tel" inputmode="tel" placeholder="+7 900 123-45-67" required></label><button class="go">Записаться на&nbsp;показ</button><button class="x" type="button" aria-label="Закрыть">×</button><p class="ok" role="status">На рабочем сайте заявка ушла бы менеджеру вместе с&nbsp;этажом и&nbsp;отделкой. В&nbsp;концепте она никуда не&nbsp;отправлена.</p><p class="s">Концепт: отправка заявок отключена.</p></form></dialog>
+<div id="load"><i></i></div>
+<section id="nogl"><h1>Дом «Изгиб»</h1><p>Браузер не&nbsp;включил трёхмерную графику, поэтому показываем снимок. Чтобы пройтись по&nbsp;квартире, откройте страницу в&nbsp;свежей версии Chrome, Safari или Яндекс Браузера.</p></section>
+<noscript><p class="ns">Для просмотра дома нужен включённый JavaScript.</p></noscript>
+<script type="module" src="app.js"></script></body></html>
