@@ -1,0 +1,82 @@
+#!/usr/bin/python3 -I
+"""Одинаковые правила для локального Git и GitHub Actions."""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+IDENT = "spec-sites <spec-sites@users.noreply.github.com>"
+TITLE = re.compile(r"([a-z0-9][a-z0-9_-]*): [а-яё-]+(?:ть|ти|чь)(?:ся|сь)? [^\s].*")
+COAUTHOR = re.compile(r"^\s*Co-authored-by\s*:", re.I | re.M)
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args]).decode("utf-8", "replace")
+
+
+def scopes_at(rev):
+    if not rev:
+        return set()
+    return set(git("ls-tree", "-z", "-d", "--name-only", rev).split("\0"))
+
+
+def validate(message, identities, scopes):
+    if identities != [IDENT, IDENT]:
+        return "автор и коммитер должны быть " + IDENT
+    title = message.partition("\n")[0]
+    if len(title) > 72 or title.endswith((".", "!", "?", "…")):
+        return "до 72 символов без конечного знака"
+    match = TITLE.fullmatch(title)
+    if not match or title != title.strip() or "\t" in title:
+        return "пример заголовка — bashnya: исправить освещение в спальне"
+    if match[1] not in scopes | {"repo", "ci"}:
+        return "укажите имя папки сайта, repo или ci"
+    if COAUTHOR.search(message):
+        return "уберите автоматические подписи соавторов"
+    return None
+
+
+def local(file):
+    identities = [git("var", role).rsplit(" ", 2)[0]
+                  for role in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT")]
+    message = Path(file).read_text(encoding="utf-8")
+    message = "\n".join(line for line in message.splitlines()
+                        if not line.startswith("#")).strip("\n")
+    scopes = {name.split("/", 1)[0] for name in git("ls-files", "-z").split("\0")
+              if "/" in name}
+    if subprocess.run(["git", "rev-parse", "--verify", "--quiet", "HEAD"],
+                      stdout=subprocess.DEVNULL).returncode == 0:
+        scopes |= scopes_at("HEAD")
+    reason = validate(message, identities, scopes)
+    if reason:
+        sys.exit("demo_sites — " + reason)
+
+
+def history():
+    if git("rev-parse", "--is-shallow-repository").strip() == "true":
+        sys.exit("Для проверки истории требуется полная копия")
+    commits = git("rev-list", "--parents", "HEAD").splitlines()
+    errors = 0
+    for row in commits:
+        oid, *parents = row.split()
+        headers, _, message = git("cat-file", "commit", oid).partition("\n\n")
+        identities = [line.split(" ", 1)[1].rsplit(" ", 2)[0]
+                      for line in headers.splitlines()
+                      if line.startswith(("author ", "committer "))]
+        scopes = scopes_at(oid)
+        if parents:
+            scopes |= scopes_at(parents[0])
+        reason = validate(message, identities, scopes)
+        if reason:
+            print(oid[:12], reason, file=sys.stderr)
+            errors += 1
+    print("Проверено коммитов", len(commits), "ошибок", errors)
+    if errors:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--history"]:
+        history()
+    else:
+        local(sys.argv[1])
