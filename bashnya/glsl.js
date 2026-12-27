@@ -27,11 +27,21 @@ uniform sampler2D uSky;
 vec3 skyAt(vec3 d,float l){return textureLod(uSky,vec2(atan(d.z,d.x)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.1415927+.5),l).rgb;}
 vec3 haze(vec3 c,vec3 v,float k){float D=length(v);vec3 d=v/D;d.y=max(d.y,0.)*.5+.015;return mix(c,skyAt(normalize(d),4.)*.74,1.-exp(-D/k));}`;
 
-// панорама: 8 кадров по 45 градусов, соседние зеркальны, поэтому без стыков.
-// Кадр снят будто с высоты 75 м. Для другой высоты точка земли пересчитывается: с 36 этажа город мельче и виден дальше, со 2-го сжат к горизонту
-export const CITY=`
-uniform sampler2D uCa,uCb;
-vec4 cityTx(float x,float v){float i=floor(x),f=x-i;if(mod(i,4.)>=2.)f=1.-f;vec2 p=vec2(f*.996+.002,v);vec2 gx=vec2(dFdx(x),dFdx(v)),gy=vec2(dFdy(x),dFdy(v));if(abs(gx.x)>.5)gx=vec2(0.);if(abs(gy.x)>.5)gy=vec2(0.);return mod(i,2.)<.5?textureGrad(uCa,p,gx,gy):textureGrad(uCb,p,gx,gy);}
-vec4 cityAt(vec3 d){float az=atan(d.z,d.x)/6.2831853+.5,e=asin(clamp(d.y,-1.,1.))*57.29578;if(e<0.)e=atan(d.y/max(length(d.xz),1e-4)*pow(75./max(cameraPosition.y,12.),.85))*57.29578;// два кадра на весь круг: высота и ширина кварталов плавно меняются по кругу, чтобы за оборот не узнать одни и те же башни
-  float q=az*6.2831853-1.1781,hk=.83+.14*cos(q)+.07*sin(q)+.27*cos(2.*q);if(e>0.)e/=hk;vec4 a=cityTx(az*8.+.22*sin(q+1.9),clamp(.455+e/18.75,.001,.999));if(e>9.9)a.a=0.;a.a*=smoothstep(-8.45,-7.9,e);
-  vec3 c=pow(a.rgb,vec3(2.2));c=c*.55+max(c-.18,0.)*vec3(1.5,1.1,.7);vec3 h=skyAt(normalize(vec3(d.x,.02,d.z)),4.);return vec4(mix(c,h*.72,.20+.26*exp(-abs(e+.2)*.45)),a.a);}`;
+// Город на том берегу стоит настоящей стеной по кругу радиусом 2 км, низ ровно на воде: с любой высоты он не всплывает и не тонет.
+// Круг лежит в картинке четырьмя рядами по 90 градусов (собирает сцена/gorod.py).
+export const WY=-1.5,SR=2000;
+export const SHORE=`
+uniform sampler2D uShore;
+const float WY=-1.5,SR=2000.,MPX=.9028;
+vec2 shoreUv(float th,float y,float k){float u=fract(th/6.2831853-.65)*4.,r=min(floor(u),3.);return vec2((16.+(u-r)*3480.)/3512.,1.-(r*300.+280.-clamp(y/(MPX*k),-14.,277.))/1200.);}
+// свет: у солнца дома тёмные против света, напротив подсвечены закатом; дымка гуще у воды, горящие окна её пробивают
+vec3 shoreLit(vec3 t,vec3 d,float y,float k){vec3 c=pow(t,vec3(2.2));float a=dot(normalize(d.xz),normalize(vec2(-.60,.80))),s=.5+.5*a,sun=smoothstep(.35,.95,s),win=clamp((c.r-c.b-.035)*1.5,0.,1.);
+  c*=mix(vec3(1.25,.92,.98),vec3(.50,.32,.30),sun)*(1.-.75*win);
+  vec3 h=skyAt(normalize(vec3(d.x,.03*length(d.xz),d.z)),4.)*mix(.80,.66,sun);float q=clamp(k+.24*exp(-max(y,0.)/22.),0.,.96);return mix(c,h,q)+win*vec3(1.75,.80,.27)*(1.-q*.62);}`;
+// Мыс: контур одной формулой для меша, деревьев и воды. Угол от +z, прямые набережные со скруглёнными углами, сзади перешеек к дамбе
+export const CAPE=`
+float capeR(vec2 p){float f=atan(p.x,p.y),d=mod(f+2.512+3.14159265,6.2831853)-3.14159265;vec4 a=max(cos(f-vec4(0.,1.02,1.86,2.62))/vec4(40.,64.,61.,82.),0.),b=max(cos(f+vec4(.98,1.80,2.50,3.1416))/vec4(57.,63.,86.,92.),0.);a*=a;b*=b;vec4 q=a*a*a*a*a+b*b*b*b*b;return pow(q.x+q.y+q.z+q.w,-.1)+24.*exp(-d*d*13.);}
+float capeD(vec2 p){float r=length(p),v=capeR(p)-r,h=.02;float g=(capeR(p+vec2(-p.y,p.x)*h/max(r,1.)*1.)-capeR(p))/h;return v/sqrt(1.+g*g);}
+// дамба: x вдоль, y поперёк
+const vec2 DP=vec2(-52.,-71.4),DD=vec2(-.5887,-.8083);
+vec2 damS(vec2 p){vec2 q=p-DP;float l=dot(q,DD);return vec2(l,dot(q,vec2(-DD.y,DD.x))-8.*sin(clamp(l/1912.,0.,1.)*3.14159265));}`;

@@ -1,7 +1,9 @@
-// Башня, город, река, небо. Свет башни посчитан один раз в цвет вершин, поэтому дёшево и на телефоне.
+// Башня на мысе, залив, город на том берегу, небо. Свет башни посчитан один раз в цвет вершин, поэтому дёшево и на телефоне.
 import * as T from 'three';
-import {NOISE,SKY,SKYTEX,CITY,SUN} from './glsl.js';
+import {NOISE,SKY,SKYTEX,SHORE,CAPE,WY,SR,SUN} from './glsl.js';
 import {hdr} from './post.js';
+import {fasad2} from './fasad2.js';
+import {KASHPO} from './dannye.js';
 export const FLOORS=36,FH=3.6,FRONT=11; const HW=13,R=3,PER=40+32+2*Math.PI*R;
 export const lev=n=>n<2?0:6.6+(n-2)*FH;
 export const TOP=lev(FLOORS)+FH;
@@ -19,20 +21,20 @@ export function edge(s,n,k){const q=t=>{const[x,z,a,b]=core(t),d=wave(t,n)-k;ret
 // площадь террасы показной квартиры, м²
 export const terrace=n=>{let a=0;for(let i=0;i<40;i++)a+=wave((i+.5)/2,n)-.12;return Math.round(a/2)};
 // кашпо у перил: одни и те же места видны и с улицы, и из квартиры
-export function planters(n){const r=rng(n*7919+13),o=[];for(const s of[2.4,5.7,8.3,15.7,18.1])if(r()<.62)o.push(s);for(let s=22;s<PER-1.5;s+=3.1)if(r()<.5)o.push(s+r());return o}
-// берега реки и дорожки парка: те же формулы стоят в шейдере земли
-const bank0=x=>88+10*Math.sin(x/210+.6),bank1=x=>215+14*Math.sin(x/330+2),pathD=(x,z)=>Math.min(Math.abs(Math.hypot(x*.7,z)-34),Math.abs(z+95+22*Math.sin(x*.018)),Math.abs(x-118-26*Math.sin(z*.024)),Math.abs(x+132+24*Math.sin(z*.021+1)));
-const RIVER=`float bank0(float x){return 88.+10.*sin(x/210.+.6);}float bank1(float x){return 215.+14.*sin(x/330.+2.);}float pathD(vec2 p){return min(min(abs(length(p*vec2(.7,1.))-34.),abs(p.y+95.+22.*sin(p.x*.018))),min(abs(p.x-118.-26.*sin(p.y*.024)),abs(p.x+132.+24.*sin(p.y*.021+1.))));}`;
+export function planters(n){if(KASHPO[n])return KASHPO[n];const r=rng(n*7919+13),o=[];for(const s of[2.4,5.7,8.3,15.7,18.1])if(r()<.62)o.push(s);for(let s=22;s<PER-1.5;s+=3.1)if(r()<.5)o.push(s+r());return o}
+// мыс и дамба: те же формулы стоят в шейдерах (CAPE)
+const capeR=f=>{const d=((f+2.512+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;let s=0;for(const[a,r]of[[0,40],[1.02,64],[1.86,61],[2.62,82],[-.98,57],[-1.8,63],[-2.5,86],[Math.PI,92]])s+=Math.max(0,Math.cos(f-a)/r)**10;return s**-.1+24*Math.exp(-d*d*13)};
+const dam=(l,o)=>{const k=o+8*Math.sin(Math.min(1,Math.max(0,l/1912))*Math.PI);return[-52-.5887*l+.8083*k,-71.4-.8083*l-.5887*k]};
 function geo(P,C,I,extra){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));if(C)g.setAttribute('color',new T.Float32BufferAttribute(C,3));for(const k in extra)g.setAttribute(k,new T.Float32BufferAttribute(extra[k][0],extra[k][1]));g.setIndex(I);return g}
 const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function skyish(nx,ny,nz){const s=Math.max(0,nx*sun.x+ny*sun.y+nz*sun.z),a=.5+.5*(nx*sun.x+nz*sun.z);const up=.5+.5*ny;return[.045+.05*a+.02*up+.62*s,.048+.025*a+.035*up+.27*s,.085+.015*a+.06*up+.15*s]}
 function rng(s){return()=>(s=Math.imul(s^s>>>15,1|s),s^=s+Math.imul(s^s>>>7,61|s),((s^s>>>14)>>>0)/4294967296)}
 export function build(sky,mobile){
-  const root=new T.Group(),U={uSky:{value:sky},uOpen:{value:-1},uHot:{value:-1},uSel:{value:-1},uTime:{value:0},uGlow:{value:1},uNear:{value:1},uPlants:{value:null},uCa:{value:null},uCb:{value:null}};
+  const root=new T.Group(),U={uSky:{value:sky},uOpen:{value:-1},uHot:{value:-1},uSel:{value:-1},uTime:{value:0},uGlow:{value:1},uPx:{value:.001},uNear:{value:1},uPlants:{value:null},uShore:{value:null}};
   const M=mobile?120:208,W=[1,.60,.30];
   // --- плиты, кромки, подсветка
   {const P=[],C=[],F=[],I=[];const put=(x,y,z,c,f)=>{P.push(x,y,z);C.push(...c);F.push(f);return P.length/3-1};
-  const led={P:[],F:[],I:[]},rail={P:[],F:[],I:[],E:[],S:[]};
+  const led={P:[],F:[],I:[],E:[]},rail={P:[],F:[],I:[],E:[],S:[]};
   for(let n=2;n<=FLOORS+1;n++){const y1=lev(n)-.04,y0=y1-.30,last=n===FLOORS+1;let pr=null,pl=null,pa=null;
     for(let i=0;i<=M;i++){const s=i/M*PER,[x,z,a,b]=core(s),d=wave(s,n)*(last?1.12:1);const X=k=>x+a*k,Z=k=>z+b*k;
       const alb=[.80,.76,.72],E=skyish(a,0,b).map((v,k)=>v*alb[k]);
@@ -40,14 +42,15 @@ export function build(sky,mobile){
       const top=k=>skyish(0,1,0).map((v,j)=>(v*.8+wm(k)[j]*.40)*alb[j]*.75),bot=k=>skyish(a*.3,-1,b*.3).map((v,j)=>(v*.30+wm(k)[j]*.55)*alb[j]);
       const r=[put(X(last?-12:-.4),y1,Z(last?-12:-.4),top(0),n),put(X(d*.45),y1,Z(d*.45),top(d*.45),n),put(X(d-.07),y1,Z(d-.07),top(d),n),put(X(d),y1-.07,Z(d),E,n),put(X(d),y0+.09,Z(d),E,n),put(X(d-.10),y0,Z(d-.10),bot(d),n),put(X(d*.5),y0,Z(d*.5),bot(d*.5),n),put(X(-.4),y0,Z(-.4),bot(0),n)];
       if(pr)for(let k=0;k<7;k++)I.push(pr[k],pr[k+1],r[k],r[k],pr[k+1],r[k+1]);pr=r;
-      const q=led.P.length/3;led.P.push(X(d+.012),y0+.115,Z(d+.012),X(d+.012),y0+.045,Z(d+.012));led.F.push(n,n);if(pl!==null)led.I.push(pl,pl+1,q,q,pl+1,q+1);pl=q;
+      const q=led.P.length/3;led.P.push(X(d+.012),y0+.08,Z(d+.012),X(d+.012),y0+.08,Z(d+.012));led.F.push(n,n);led.E.push(1,-1);if(pl!==null)led.I.push(pl,pl+1,q,q,pl+1,q+1);pl=q;
       if(!last){const w=rail.P.length/3;rail.P.push(X(d-.12),y1,Z(d-.12),X(d-.12),y1+1.05,Z(d-.12));rail.F.push(n,n);rail.E.push(0,1);rail.S.push(s,s);if(pa!==null)rail.I.push(pa,w,pa+1,w,w+1,pa+1);pa=w}
     }}
   const fr=`varying vec3 vC;varying float vF;varying vec3 vP;uniform float uHot,uSel;${SKYTEX}void main(){vec3 c=vC;float h=max(1.-step(.5,abs(vF-uHot)),1.-step(.5,abs(vF-uHot-1.)));c+=h*vec3(.10,.06,.05);gl_FragColor=vec4(haze(c,vP-cameraPosition,5200.),1.);}`;
   const vs=`attribute float aF;varying vec3 vC;varying float vF;varying vec3 vP;void main(){vC=color;vF=aF;vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
   root.add(new T.Mesh(geo(P,C,I,{aF:[F,1]}),new T.ShaderMaterial({uniforms:U,vertexColors:true,vertexShader:vs,fragmentShader:fr,side:T.DoubleSide})));
-  root.add(new T.Mesh(geo(led.P,null,led.I,{aF:[led.F,1]}),new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexShader:`attribute float aF;varying float vF;void main(){vF=aF;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying float vF;uniform float uHot,uSel,uGlow;void main(){float h=max(1.-step(.5,abs(vF-uHot)),1.-step(.5,abs(vF-uHot-1.)));gl_FragColor=vec4(mix(vec3(2.3,1.45,.80)*uGlow,vec3(3.4,1.75,1.5),h),1.);}`})));
+  // световая линия по кромке плиты: издали она тоньше пикселя и рвалась бы на штрихи, поэтому не даём ей стать уже 1,5 пикселя, а лишнюю яркость убираем прозрачностью
+  root.add(new T.Mesh(geo(led.P,null,led.I,{aF:[led.F,1],aE:[led.E,1]}),new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,transparent:true,depthWrite:false,vertexShader:`attribute float aF,aE;uniform float uPx;varying float vF,vE,vH,vW;void main(){vF=aF;vec4 m=modelViewMatrix*vec4(position,1.);float px=-m.z*uPx;vH=max(.035,px*.75);vW=px;float o=vH+px;vE=aE*o;m=modelViewMatrix*vec4(position+vec3(0.,aE*o,0.),1.);gl_Position=projectionMatrix*m;}`,
+    fragmentShader:`varying float vF,vE,vH,vW;uniform float uHot,uSel,uGlow;void main(){float h=max(1.-step(.5,abs(vF-uHot)),1.-step(.5,abs(vF-uHot-1.))),a=1.-smoothstep(vH-vW*.6,vH+vW*.9,abs(vE));gl_FragColor=vec4(mix(vec3(2.3,1.45,.80)*uGlow,vec3(3.4,1.75,1.5),h),a*mix(.35,1.,clamp(.035/vH,0.,1.)));}`})));
   root.add(new T.Mesh(geo(rail.P,null,rail.I,{aF:[rail.F,1],aE:[rail.E,1],aS:[rail.S,1]}),new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,transparent:true,depthWrite:false,vertexShader:`attribute float aF,aE,aS;varying float vE,vS;varying vec3 vP;void main(){vE=aE;vS=aS;vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
     fragmentShader:`varying float vE,vS;varying vec3 vP;${SKYTEX}void main(){vec3 v=normalize(vP-cameraPosition),n=normalize(cross(dFdx(vP),dFdy(vP)));if(dot(n,v)>0.)n=-n;float f=pow(clamp(1.-abs(dot(n,v)),0.,1.),4.);float w=fwidth(vE),ws=fwidth(vS),e=smoothstep(1.-.045-w,1.-.045,vE)*clamp(.045/w,.3,1.);float q=abs(fract(vS/2.+.5)-.5)*2.;e=max(e,(1.-smoothstep(.022,.022+ws,q))*clamp(.045/ws,.0,1.));e=max(e,(1.-smoothstep(.05,.05+w,vE))*clamp(.05/w,0.,1.));gl_FragColor=vec4(mix(skyAt(reflect(v,n),2.),vec3(.20,.155,.125),e),mix(.10+.5*f,.96,e));}`})));}
   // --- остекление с «ложными комнатами»: внутри каждой ячейки луч считает стены, пол, потолок, мебель
@@ -76,54 +79,107 @@ export function build(sky,mobile){
       c=c*(1.-F)+rf*(F+.05);c=mix(c,vec3(.035,.032,.035)+rf*.03,mu*clamp(.12/fw,.25,1.));
       gl_FragColor=vec4(haze(c,vP-cameraPosition,5200.),1.);}`})));}
   // --- корона: ламели, высота идёт той же волной, что потолок в квартире
-  {const n=mobile?120:176,g=new T.BoxGeometry(.16,1,.9),m=new T.InstancedMesh(g,new T.ShaderMaterial({uniforms:U,vertexShader:`varying vec3 vP,vN;varying float vH;void main(){vH=position.y+.5;vec4 w=instanceMatrix*vec4(position,1.);vN=normalize(mat3(instanceMatrix)*(normal/vec3(1.)));vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  {const n=mobile?120:176,g=new T.BoxGeometry(.15,1,.46),m=new T.InstancedMesh(g,new T.ShaderMaterial({uniforms:U,vertexShader:`varying vec3 vP,vN;varying float vH;void main(){vH=position.y+.5;vec4 w=instanceMatrix*vec4(position,1.);vN=normalize(mat3(instanceMatrix)*(normal/vec3(1.)));vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader:`varying vec3 vP,vN;varying float vH;${SKYTEX}void main(){vec3 N=normalize(vN);float s=max(dot(N,normalize(vec3(-.6,.075,.8))),0.);vec3 c=vec3(.045,.045,.075)+vec3(.55,.24,.13)*s+vec3(1.,.52,.22)*1.5*exp(-vH*3.2);gl_FragColor=vec4(haze(c,vP-cameraPosition,5200.),1.);}`}),n),o=new T.Object3D();
   for(let i=0;i<n;i++){const s=i/n*PER,[x,z,a,b]=core(s),t=s/PER*2*Math.PI,h=6.2+3.0*Math.sin(2*t+9.0)+1.1*Math.sin(3*t-4.6),k=wave(s,FLOORS+1)*.55;o.position.set(x+a*k,TOP-.05+h/2,z+b*k);o.rotation.y=Math.atan2(a,b);o.scale.set(1,h,1);o.updateMatrix();m.setMatrixAt(i,o.matrix)}root.add(m)}
   // --- зелень: фотографии деревьев, повёрнутые к камере; на балконах кусты стоят в кашпо
-  {const rnd=rng(77),list=[],pots=[],H=(x,z)=>pathD(x,z)<4.2||vn2(x*.013+9,z*.013+4)>.70;
+  {const rnd=rng(77),list=[],pots=[];
   for(let n=2;n<=FLOORS;n++)for(const s of planters(n)){if(mobile&&s>20&&rnd()<.4)continue;const[x,z,r]=edge(s,n,.36);pots.push([x,lev(n)+.2,z,r,n]);for(const o of[-.52,0,.52]){const h=.55+rnd()*.42;list.push([x+Math.cos(r)*o,lev(n)+.36,z-Math.sin(r)*o,h*1.2,h,rnd()<.45?3:4,rnd(),n])}}
-  for(let i=0,N=mobile?1500:4600;i<N;){const a=rnd()*6.283,d=505*Math.sqrt(rnd()),x=Math.cos(a)*d,z=Math.sin(a)*d;if(z>bank0(x)-19&&z<bank1(x)+13||Math.abs(x)<23&&Math.abs(z)<21||H(x,z))continue;const h=8.5+rnd()*6.5;list.push([x,-.2,z,h*.92,h,Math.floor(rnd()*3),rnd(),0]);i++}
-  // вдоль реки до самого горизонта
-  for(let i=0,N=mobile?160:420;i<N;i++){const x=(rnd()<.5?-1:1)*(430+rnd()*800),h=8+rnd()*6,q=rnd()<.5;list.push([x,-.2,q?bank1(x)+12+rnd()*70:bank0(x)-18-rnd()*70,h*.92,h,Math.floor(rnd()*3),rnd(),0])}
+  // два ряда деревьев вдоль набережной по бокам и сзади; перед фасадом вид на воду открыт, у дамбы проезд
+  for(const[e,step,from]of[[9.5,9.5,.95],[17.5,11,1.25]])for(let f=-Math.PI;f<Math.PI;){const r=capeR(f)-e,x=Math.sin(f)*r,z=Math.cos(f)*r,q=Math.abs(((f+2.512+3*Math.PI)%(2*Math.PI))-Math.PI);f+=step/r*(.88+rnd()*.24);if(Math.abs(Math.atan2(x,z))<from||q<.34||Math.hypot(x,z)<37)continue;const h=6.4+rnd()*2.8;list.push([x+rnd()-.5,-.1,z+rnd()-.5,h*.95,h,Math.floor(rnd()*2.4),rnd(),0])}
+  for(let f=-Math.PI;f<Math.PI;f+=2.1/60){const q=Math.abs(((f+2.512+3*Math.PI)%(2*Math.PI))-Math.PI);if(q<.34||Math.max(Math.abs(Math.sin(f)*capeR(f)),-Math.cos(f)*capeR(f)*3)<46||mobile&&rnd()<.5)continue;for(const e of[12.2,14.6]){const r=capeR(f)-e-rnd(),h=.8+rnd()*.7;list.push([Math.sin(f)*r,-.05,Math.cos(f)*r,h*1.7,h,rnd()<.7?3:4,rnd(),0])}}
   const N=list.length,g=new T.PlaneGeometry(1,1);g.translate(0,.5,0);const m=new T.InstancedMesh(g,new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,alphaToCoverage:true,vertexShader:`attribute vec3 aK;uniform float uOpen,uNear;varying vec2 vU;varying vec3 vP;varying float vT;void main(){vec3 o=instanceMatrix[3].xyz;float w=length(instanceMatrix[0].xyz),h=length(instanceMatrix[1].xyz);vec2 e=cameraPosition.xz-o.xz,d=normalize(e);
       // на открытом этаже стоят объёмные кашпо; рядом с летящей камерой деревья прижимаются, чтобы не закрывать дом
-      if(aK.z>.5&&abs(aK.z-uOpen)<.5)w=h=0.;if(aK.z<.5)h*=mix(1.,smoothstep(45.,120.,length(e)),uNear);
+      if(aK.z>.5&&abs(aK.z-uOpen)<.5)w=h=0.;if(aK.z<.5)h*=mix(1.,smoothstep(16.,42.,length(e)),uNear);
       vec3 rt=vec3(d.y,0.,-d.x);vP=o+rt*position.x*w*sign(aK.y-.5)+vec3(0.,position.y*h,0.);vU=vec2((aK.x+uv.x*.98+.01)/5.,uv.y);vT=fract(aK.y*7.3);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
     fragmentShader:`varying vec2 vU;varying vec3 vP;varying float vT;uniform sampler2D uPlants;${SKYTEX}void main(){vec4 t=texture2D(uPlants,vU);float a=clamp((t.a-.5)/max(fwidth(t.a),.0001)+.5,0.,1.);if(a<.05)discard;vec3 c=pow(t.rgb,vec3(2.2));c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.70)*vec3(1.08,.98,.92)*(.34+.26*vT)*mix(.45,1.15,vU.y);gl_FragColor=vec4(haze(c,vP-cameraPosition,4200.),a);}`}),N),o=new T.Object3D(),K=new Float32Array(N*3);
-  list.forEach((q,i)=>{o.position.set(q[0],q[1],q[2]);o.scale.set(q[3],q[4],1);o.updateMatrix();m.setMatrixAt(i,o.matrix);K.set([q[5],q[6],q[7]],i*3)});g.setAttribute('aK',new T.InstancedBufferAttribute(K,3));m.frustumCulled=false;root.add(m);root.userData.plants=m;m.visible=false;
+  list.forEach((q,i)=>{o.position.set(q[0],q[1],q[2]);o.scale.set(q[3],q[4],1);o.updateMatrix();m.setMatrixAt(i,o.matrix);K.set([q[5],q[6],q[7]],i*3)});const aK=new T.InstancedBufferAttribute(K,3),M0=m.instanceMatrix.array.slice(),K0=K.slice(),ord=Array.from({length:N},(_,i)=>i),dist=new Float32Array(N);g.setAttribute('aK',aK);m.frustumCulled=false;
+  // деревья рисуем от ближних к дальним: закрытое ближним видеокарта не закрашивает. Порядок обновляем, когда камера обошла дом на 15 градусов
+  let sec=null;root.userData.sort=p=>{const q=Math.round(Math.atan2(p.x,p.z)*12/Math.PI)+(Math.hypot(p.x,p.z)<60?100:0);if(q===sec)return;sec=q;for(let i=0;i<N;i++)dist[i]=(M0[i*16+12]-p.x)**2+(M0[i*16+14]-p.z)**2;ord.sort((a,b)=>dist[a]-dist[b]);const A=m.instanceMatrix.array;for(let i=0;i<N;i++){const o=ord[i];A.set(M0.subarray(o*16,o*16+16),i*16);K[i*3]=K0[o*3];K[i*3+1]=K0[o*3+1];K[i*3+2]=K0[o*3+2]}m.instanceMatrix.needsUpdate=aK.needsUpdate=true};root.add(m);root.userData.plants=m;m.visible=false;
   const bg=new T.BoxGeometry(1.7,.48,.38),bm=new T.InstancedMesh(bg,new T.ShaderMaterial({uniforms:U,vertexShader:`attribute float aF;uniform float uOpen;varying vec3 vP,vN;void main(){vec4 w=instanceMatrix*vec4(position*(abs(aF-uOpen)<.5?0.:1.),1.);vN=normalize(mat3(instanceMatrix)*normal);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader:`varying vec3 vP,vN;${SKYTEX}void main(){vec3 N=normalize(vN);vec3 c=vec3(.36,.30,.24)*(vec3(.075,.07,.095)+.05*N.y+vec3(.62,.27,.15)*max(dot(N,normalize(vec3(-.6,.075,.8))),0.)+vec3(.30,.18,.09));gl_FragColor=vec4(haze(c,vP-cameraPosition,5200.),1.);}`}),pots.length),bF=new Float32Array(pots.length);
   pots.forEach((q,i)=>{o.position.set(q[0],q[1],q[2]);o.rotation.set(0,q[3],0);o.scale.set(1,1,1);o.updateMatrix();bm.setMatrixAt(i,o.matrix);bF[i]=q[4]});bg.setAttribute('aF',new T.InstancedBufferAttribute(bF,1));bm.frustumCulled=false;root.add(bm)}
-  // --- город: фотопанорама до горизонта, рисуется поверх земли там, где кончается парк и река
-  {const m=new T.Mesh(new T.SphereGeometry(1,64,8,0,2*Math.PI,1.32,.56),new T.ShaderMaterial({uniforms:U,side:T.BackSide,depthWrite:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,vertexShader:`varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
-    fragmentShader:`varying vec3 vD;${SKYTEX}${CITY}${RIVER}void main(){vec3 d=normalize(vD);vec4 c=cityAt(d);if(d.y<0.){vec2 g=cameraPosition.xz+d.xz/max(-d.y,1e-4)*cameraPosition.y;float land=smoothstep(478.,545.,length(g)),side=smoothstep(1300.,2000.,abs(g.x));c.a*=max(g.y>bank0(g.x)-4.&&g.y<bank1(g.x)+14.?0.:land,side);}if(c.a<.01)discard;gl_FragColor=c;}`}));m.frustumCulled=false;m.renderOrder=12;m.visible=false;root.add(m);root.userData.city=m}
-  // --- земля и река
-  {const g=new T.PlaneGeometry(14000,14000);g.rotateX(-Math.PI/2);const gm=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,depthWrite:false,vertexShader:`varying vec3 vP;void main(){vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
-    fragmentShader:`varying vec3 vP;uniform float uTime;${NOISE}${SKYTEX}${CITY}${RIVER}void main(){vec3 V=vP-cameraPosition,v=normalize(V);float D=length(V),x=vP.x,z=vP.z;float b0=bank0(x),b1=bank1(x),aa=fwidth(z)+.2;float w=smoothstep(b0-aa,b0+aa,z)*(1.-smoothstep(b1-aa,b1+aa,z));
-      // газон, дорожки, набережная с плиткой и фонарями
-      float gr=vn(vP.xz*.045),fine=vn(vP.xz*1.7);vec3 c=mix(vec3(.016,.026,.013),vec3(.034,.047,.021),gr)*(.82+.36*fine);
-      float pd=pathD(vP.xz),ap=fwidth(pd);float path=1.-smoothstep(1.7,1.9+ap,pd);c=mix(c,vec3(.120,.098,.078)*(.9+.2*fine),path);
-      float lm=length(vec2(pd-2.4,mod(x*.7+z*.7,17.)-8.5));c+=vec3(1.,.60,.29)*.16*exp(-lm*lm*.07);
-      float pr=step(b0-15.,z)*step(z,b0+.5)+step(b1-.5,z)*step(z,b1+9.);vec2 tl=abs(fract(vP.xz/1.2)-.5);float jt=1.-smoothstep(.47,.5,max(tl.x,tl.y))*clamp(1.-fwidth(x)*1.5,0.,1.)*.35;c=mix(c,vec3(.135,.112,.092)*jt,clamp(pr,0.,1.));
-      vec2 lq=vec2(mod(x,14.)-7.,z<150.?z-b0+3.:z-b1-3.);c+=vec3(1.,.62,.30)*exp(-dot(lq,lq)*.075)*.42*step(abs(x),900.);
-      c=mix(c,vec3(.030,.028,.034),smoothstep(500.,560.,length(vP.xz))*.7);
-      float pl=1.-smoothstep(16.,30.,length(vP.xz*vec2(.8,1.1)));c=mix(c,vec3(.150,.120,.095)*jt,pl);c+=vec3(1.,.60,.32)*(1.-smoothstep(18.,58.,length(vP.xz*vec2(.8,1.1))))*.05;
-      if(w>.0){float px=fwidth(x)+fwidth(z),k=exp(-D/500.)/(1.+px*.45);vec2 p=vP.xz*.42;float t=uTime*.5,calm=.55+.9*smoothstep(.35,.7,vn(vP.xz*vec2(.012,.03)+t*.02));vec3 n=normalize(vec3(((vn(p+t)-.5)*.10+(vn(p*3.1-t*1.3)-.5)*.07)*k*calm,1.,((vn(p+7.-t*.8)-.5)*.15+(vn(p*2.7+3.+t)-.5)*.10)*k*calm));vec3 r=reflect(v,n);r.y=abs(r.y);float F=.05+.95*pow(clamp(1.+dot(v,n),0.,1.),4.);
-        vec3 rf=skyAt(r,2.5);
-        // отражение башни: луч от воды в коробку дома, этажи полосами
-        vec3 ir=1./r,b1v=(vec3(-15.5,0.,-13.5)-vP)*ir,b2v=(vec3(15.5,138.,13.5)-vP)*ir;vec3 mn=min(b1v,b2v),mx=max(b1v,b2v);float tn=max(mn.x,max(mn.y,mn.z)),tf2=min(mx.x,min(mx.y,mx.z));
-        if(tn<tf2&&tn>0.){vec3 hp=vP+r*tn;float fy=(hp.y-6.6)/3.6,al=(abs(hp.z)>13.4?hp.x:hp.z)/5.;float rl=step(h21(vec2(floor(al),floor(fy))),.66);float bd=smoothstep(.0,.16,fract(fy))*(1.-smoothstep(.9,1.,fract(fy)));rf=mix(vec3(.10,.07,.07),vec3(.85,.42,.17)*mix(.10,1.,rl),bd)+vec3(.9,.45,.2)*.4*(1.-bd);}
-        else{vec3 r2=normalize(vec3(r.x,r.y*.82,r.z));vec4 ct=cityAt(r2);rf=mix(rf,ct.rgb*1.15,ct.a);}
-        vec3 wc=vec3(.006,.010,.018)+rf*(F*.9+.05);c=mix(c,wc,w);}
-      gl_FragColor=vec4(haze(c,V,2600.),1.);}`}));gm.renderOrder=11;root.add(gm)}
-  // сначала ближнее, потом дальнее: небо, земля и город считаются только там, где их видно
+  // --- мыс: ровная площадка, каменная стенка до воды, светящаяся кромка
+  const stone=`
+    vec3 lampAt(vec2 p,float s,float off){float l=length(vec2((fract(s/off)-.5)*off,p.y));return vec3(1.,.60,.29)*exp(-l*l*.045);}
+    float grid(vec2 p,float n){vec2 q=abs(fract(p/n)-.5)*n,w=fwidth(p)+.001;vec2 l=1.-smoothstep(vec2(.03),vec2(.03)+w,n*.5-q);return max(l.x,l.y)*clamp(.10/max(w.x,w.y),0.,1.);}`;
+  {const n=mobile?144:288,P=[0,0,0],N=[0,1,0],I=[];for(let i=0;i<=n;i++){const f=i/n*2*Math.PI,r=capeR(f),x=Math.sin(f),z=Math.cos(f);P.push(x*r,0,z*r,x*r,0,z*r,x*(r+.5),WY-.6,z*(r+.5));N.push(0,1,0,x,0,z,x,0,z);if(i){const q=1+(i-1)*3;I.push(0,q,q+3,q+1,q+2,q+4,q+4,q+2,q+5)}}
+    const cg=geo(P,null,I,{normal:[N,3]});root.add(new T.Mesh(cg,new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexShader:`varying vec3 vP,vN;void main(){vN=normal;vP=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec3 vP,vN;${NOISE}${SKYTEX}${CAPE}${stone}void main(){vec2 p=vP.xz;float r=length(p),e=capeD(p),f=atan(p.x,p.y),aa=fwidth(e)+.05,fine=vn(p*2.3),big=vn(p*.11);vec3 c;
+      vec2 sd=normalize(vec2(-.60,.80));
+      if(vN.y<.5){float rows=abs(fract(vP.y/.5)-.5);c=vec3(.115,.098,.086)*(.75+.35*vn(vec2(f*40.,vP.y*3.)))*(1.-.35*smoothstep(.42,.5,rows));c*=mix(.55,1.,smoothstep(${WY.toFixed(1)},-.5,vP.y))*(.75+.9*max(dot(normalize(vN.xz),sd),0.));}
+      else{
+        float dq=damS(p).y,road=length(p*vec2(.78,1.))-27.5;float drive=1.-smoothstep(3.4,3.4+aa,abs(road));drive=max(drive,(1.-smoothstep(4.6,4.6+aa,abs(dq)))*step(0.,damS(p).x+60.)*step(0.,road));
+        float front=(1.-smoothstep(.50,.62,abs(f))),side=1.-front,neck=smoothstep(6.4,7.4,abs(dq))+step(damS(p).x,-60.);
+        // набережная светлыми плитами, дальше клумбы полосой, у дома площадь
+        c=vec3(.150,.126,.106)*(.86+.22*fine+.10*big);c*=1.-.38*grid(p,2.4);
+        float prom=(1.-smoothstep(7.6,7.6+aa,e));c=mix(c,vec3(.178,.150,.126)*(.88+.2*fine)*(1.-.34*grid(p,1.2)),prom);
+        float bed=smoothstep(10.8-aa,10.8,e)*(1.-smoothstep(16.2,16.2+aa,e))*smoothstep(33.,33.5,max(abs(p.x),-p.y*3.));float gap=smoothstep(2.2,2.2+aa,abs(fract(f*60./31.+.12)-.5)*31.*1.-0.);bed*=gap*clamp(neck,0.,1.)*step(4.6,road);
+        c=mix(c,vec3(.022,.036,.016)*(.7+.7*vn(p*1.1)),bed*side);
+        vec3 asph=vec3(.060,.055,.056)*(.9+.2*fine);c=mix(c,asph,drive);c=mix(c,vec3(.20,.17,.145),(1.-smoothstep(.35,.35+aa,abs(abs(road)-3.6)))*side*(1.-drive)*.7);
+        c+=vec3(.30,.27,.24)*(1.-smoothstep(.12,.12+aa,abs(dq)))*step(.5,fract(damS(p).x/7.))*step(4.,road)*step(damS(p).x,60.)*step(-45.,damS(p).x)*.5;
+        // свет: фонари по набережной, холл, тень дома от низкого солнца
+        float lp=f*60.;c+=c*6.5*lampAt(vec2(0.,e-6.2),lp,15.708)*clamp(neck,0.,1.);
+        float dh=max(length(max(abs(p)-vec2(13.,11.),0.)),.0);c+=c*vec3(1.,.62,.34)*5.5*exp(-dh*.16);
+        float al=dot(p,-sd),ac=abs(dot(p,vec2(sd.y,-sd.x)));c*=1.-.34*(1.-smoothstep(13.,17.,ac))*smoothstep(4.,14.,al);
+        c*=mix(vec3(.80,.80,.98),vec3(1.16,.98,.86),.5+.5*dot(p/60.,sd));
+        c*=1.+.5*(1.-smoothstep(.2,.9,e));}
+      gl_FragColor=vec4(haze(c,vP-cameraPosition,4200.),1.);}`})));
+    // кромка света по краю набережной: повторяет линии балконов и показывает контур издали
+    const lp={P:[],E:[],I:[]};for(let i=0;i<=n;i++){const f=i/n*2*Math.PI,r=capeR(f)+.14,x=Math.sin(f)*r,z=Math.cos(f)*r,q=lp.P.length/3;lp.P.push(x,.05,z,x,.05,z);lp.E.push(1,-1);if(i)lp.I.push(q-2,q-1,q,q,q-1,q+1)}
+    root.add(new T.Mesh(geo(lp.P,null,lp.I,{aE:[lp.E,1]}),new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,transparent:true,depthWrite:false,vertexShader:`attribute float aE;uniform float uPx;varying float vE,vH,vW;void main(){vec4 m=modelViewMatrix*vec4(position,1.);float px=-m.z*uPx;vH=max(.05,px*.7);vW=px;vE=aE*(vH+px);gl_Position=projectionMatrix*modelViewMatrix*vec4(position+vec3(0.,vE,0.),1.);}`,
+      fragmentShader:`varying float vE,vH,vW;void main(){float a=1.-smoothstep(vH-vW*.6,vH+vW*.9,abs(vE));gl_FragColor=vec4(vec3(1.7,.98,.50),a*mix(.30,.95,clamp(.05/vH,0.,1.)));}`})));}
+  // --- дамба: низкая дорога от мыса к деловому центру
+  {const P=[],N=[],S=[],I=[],n=90,put=(x,y,z,a,l,o)=>{P.push(x,y,z);N.push(...a);S.push(l,o)};for(let i=0;i<=n;i++){const l=-34+(i/n)**1.5*1962,y=i?-.42:-.05,L=dam(l,-7),K=dam(l,7),v=[.8083,0,-.5887],q=i*6;put(L[0],y,L[1],[0,1,0],l,-7);put(K[0],y,K[1],[0,1,0],l,7);put(L[0],y,L[1],v.map(t=>-t),l,0);put(L[0],WY-.6,L[1],v.map(t=>-t),l,1);put(K[0],y,K[1],v,l,0);put(K[0],WY-.6,K[1],v,l,1);if(i)for(const[a,b]of[[0,1],[2,3],[4,5]])I.push(q-6+a,q-6+b,q+a,q+a,q-6+b,q+b)}
+    root.add(new T.Mesh(geo(P,null,I,{normal:[N,3],aS:[S,2]}),new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexShader:`attribute vec2 aS;varying vec2 vS;varying vec3 vP,vN;void main(){vS=aS;vN=normal;vP=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec2 vS;varying vec3 vP,vN;${NOISE}${SKYTEX}${CAPE}void main(){vec3 c;float o=abs(vS.y),aa=fwidth(vS.y)+.02,al=fwidth(vS.x);if(vN.y<.5){c=vec3(.12,.10,.088)*mix(.55,1.,(1.-smoothstep(.2,1.,vS.y)))*(.75+.9*max(dot(normalize(vN.xz),normalize(vec2(-.6,.8))),0.));}
+        else{c=mix(vec3(.062,.056,.058),vec3(.165,.138,.116),smoothstep(4.7-aa,4.7+aa,o));c*=.92+.16*vn(vP.xz*1.7);float k=clamp(.22/aa,0.,1.);c+=vec3(.22,.20,.18)*(1.-smoothstep(.11,.11+aa,o))*mix(step(.5,fract(vS.x/7.)),.5,clamp(al/5.,0.,1.))*k;
+          float l=(fract(vS.x/34.)-.5)*34.;c+=c*mix(5.*exp(-(l*l*.018+(vS.y-5.8)*(vS.y-5.8)*.05)),.9,clamp(al/22.,0.,1.))*vec3(1.,.62,.32);}
+        gl_FragColor=vec4(haze(c,vP-cameraPosition,2600.),1.);}`})));}
+  // --- фонари: столб и светлая точка, вторая половина списка это их отражение в воде
+  {const L=[];for(let k=-12;k<12;k++){const f=(k+.5)*15.708/60;const q=Math.abs(((f+2.512+3*Math.PI)%(2*Math.PI))-Math.PI);if(q<.2)continue;const r=capeR(f)-6.2;L.push([Math.sin(f)*r,0,Math.cos(f)*r,4.6])}
+    for(let l=17;l<1900;l+=mobile?68:34){const[x,z]=dam(l,5.8);L.push([x,-.42,z,7.2])}
+    const n=L.length,g=new T.PlaneGeometry(1,1),m=new T.InstancedMesh(g,new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,transparent:true,depthWrite:false,vertexShader:`attribute vec4 aL;attribute float aM;uniform float uPx,uNear;varying vec2 vQ;varying float vH,vPx,vM,vF;varying vec3 vP;void main(){vec2 e=cameraPosition.xz-aL.xz,d=normalize(e);float D=length(cameraPosition-aL.xyz),h=aL.w*mix(1.,smoothstep(14.,40.,length(e)),uNear);vPx=D*uPx;float w=max(1.5,vPx*2.6);vH=h;vM=aM;
+        float lo=aM>.5?-1.:-.0,y0=aM>.5?-h-7.:-.1,y1=aM>.5?-h*.55:h+w;float y=mix(y0,y1,uv.y);vQ=vec2(position.x*2.*w,y);vec3 b=vec3(aL.x,aL.y,aL.z);if(aM>.5)b.y=2.*(${WY.toFixed(1)})-aL.y;
+        vP=b+vec3(d.y,0.,-d.x)*vQ.x+vec3(0.,y,0.);vF=h<.4?0.:1.;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+      fragmentShader:`varying vec2 vQ;varying float vH,vPx,vM,vF;varying vec3 vP;uniform float uTime;${NOISE}void main(){if(vF<.5)discard;float D=length(vP-cameraPosition);vec3 v=(vP-cameraPosition)/D;if(vM<.5){float r=length(vQ-vec2(0.,vH)),s=max(.16,vPx*.8);float core=1.-smoothstep(s*.6,s*1.3,r),gl=exp(-r*r*2.2)*.16;float pole=(1.-smoothstep(.05,.05+vPx,abs(vQ.x)))*step(vQ.y,vH)*clamp(.10/vPx,0.,1.);gl*=1.-.85*pole;float a=clamp(core*clamp(.16/s,.42,1.)+gl+pole*.9,0.,1.);gl_FragColor=vec4(mix(vec3(.05,.045,.045),vec3(3.2,1.95,.95),clamp((core+gl)/max(a,.001),0.,1.)),a);}
+        else{float y=vQ.y+vH,wob=(vn(vec2(vP.x*.3+uTime,vQ.y*2.2-uTime*1.3))-.5)*(.5+abs(y)*.10);float xx=(vQ.x+wob)/max(.34,vPx*.9);float a=exp(-xx*xx)*exp(-abs(y)*.34)*(.55+.45*vn(vec2(uTime*.9,vQ.y*3.)));float F=.10+.9*pow(1.-clamp(-v.y,0.,1.),4.);gl_FragColor=vec4(vec3(1.5,.86,.40),a*F*.62*exp(-D/1500.));}}`}),n*2),A=new Float32Array(n*8),M=new Float32Array(n*2),o=new T.Matrix4();
+    L.forEach((q,i)=>{A.set(q,i*4);A.set(q,(n+i)*4);M[n+i]=1});for(let i=0;i<n*2;i++)m.setMatrixAt(i,o);g.setAttribute('aL',new T.InstancedBufferAttribute(A,4));g.setAttribute('aM',new T.InstancedBufferAttribute(M,1));m.frustumCulled=false;root.add(m)}
+  // --- город на том берегу: дальний ряд в дымке и ближний у воды, одна сетка, сначала дальний
+  {const P=[],K=[],I=[],n=160,ring=(R,y0,y1,k)=>{const b=K.length;for(let i=0;i<=n;i++){const t=i/n*2*Math.PI,x=Math.cos(t)*R,z=Math.sin(t)*R;P.push(x,y0,z,x,y1,z);K.push(k,k);if(i){const q=b+i*2;I.push(q-2,q-1,q,q,q-1,q+1)}}};ring(2700,WY,WY+400,1);ring(SR,WY,WY+250,0);
+    const m=new T.Mesh(geo(P,null,I,{aR:[K,1]}),new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,depthWrite:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,vertexShader:`attribute float aR;varying float vR;varying vec3 vP;void main(){vR=aR;vP=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying float vR;varying vec3 vP;${SKYTEX}${SHORE}void main(){float far=step(.5,vR),th0=atan(vP.z,vP.x),th=mix(th0,8.29-th0,far),dc=cos(th-4.084),k=mix(1.,mix(1.36,1.02,smoothstep(.88,.98,dc)),far),y=vP.y-WY;vec2 q=shoreUv(th,y,k);float r2=dot(vP.xz,vP.xz),s=13920./6.2831853;
+        vec3 dx=dFdx(vP),dy=dFdy(vP);vec2 gx=vec2((vP.x*dx.z-vP.z*dx.x)/r2*s/3512.,dx.y/(MPX*k)/1200.),gy=vec2((vP.x*dy.z-vP.z*dy.x)/r2*s/3512.,dy.y/(MPX*k)/1200.);vec4 t=textureGrad(uShore,q,gx,gy);if(t.a<.01)discard;
+        gl_FragColor=vec4(shoreLit(t.rgb,vP-cameraPosition,y,mix(.20,.60,far)),t.a);}`}));m.frustumCulled=false;m.renderOrder=12;m.visible=false;root.add(m);root.userData.city=m}
+  // --- залив: одна плоскость от мыса до того берега
+  {const g=new T.CircleGeometry(2702,160);g.rotateX(-Math.PI/2);g.translate(0,WY,0);const gm=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,depthWrite:false,vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec3 vP;uniform float uTime;${NOISE}${SKYTEX}${SHORE}${CAPE}void main(){vec3 V=vP-cameraPosition,v=normalize(V);float D=length(V),px=fwidth(vP.x)+fwidth(vP.z);
+      // за линией берега уже суша: между рядами домов видна тёмная дымка, а не вода
+      if(length(vP.xz)>SR+25.+px*2.){gl_FragColor=vec4(mix(vec3(.05,.042,.05),skyAt(normalize(vec3(v.x,.03,v.z)),4.)*.80,.62),1.);return;}
+      // рябь мельче пикселя не рисуем, а превращаем в вертикальное размытие отражения
+      float t=uTime*.5,k=1./(1.+px*.55),kb=1./(1.+px*.09);vec2 p=vP.xz*.40;float gust=.55+.9*smoothstep(.30,.72,vn(vP.xz*vec2(.011,.017)+t*.03));
+      mat2 m1=mat2(.80,.60,-.60,.80),m2=mat2(.28,-.96,.96,.28);vec2 p1=(m1*p)*vec2(.62,1.9)+t*vec2(.5,.9),p2=(m2*p)*vec2(1.5,3.9)-t*vec2(.7,1.3),p3=(m1*m2*p)*vec2(4.6,8.5)+t*1.9;
+      // волны вытянуты поперёк ветра; мелкая рябь видна только вблизи
+      vec2 s=(vec2(vn(p1)-.5,vn(p1+17.3)-.5)*vec2(.050,.080)+vec2(vn(p2)-.5,vn(p2+9.1)-.5)*vec2(.055,.085)+vec2(vn(p3)-.5,vn(p3+5.7)-.5)*.075/(1.+px*1.6))*k*gust+vec2(vn(m2*vP.xz*.045+t*.16)-.5,vn(m1*vP.xz*.05+9.-t*.13)-.5)*.018*kb;
+      vec3 n=normalize(vec3(s.x,1.,s.y)),r=reflect(v,n);r.y=max(abs(r.y),.004);r=normalize(r);float F=.03+.97*pow(clamp(1.+dot(v,n),0.,1.),4.2),rough=1.-k;
+      vec3 rs=normalize(vec3(r.x,r.y+.05*rough,r.z)),rf=skyAt(rs,4.9-.4*rough)*.96;
+      // отражение города: луч от точки воды до стены домов
+      {vec2 h=normalize(r.xz);float b=dot(vP.xz,h),q=max(-b+sqrt(max(b*b-dot(vP.xz,vP.xz)+SR*SR,0.)),0.);vec2 c=vP.xz+h*q;float y=q*r.y/length(r.xz),st=6.+q*.018;vec4 a=vec4(0.);float th=atan(c.y,c.x);for(int i=0;i<3;i++){float yy=max(y+(float(i)-1.)*st*.9,0.);vec4 e=textureLod(uShore,shoreUv(th,yy,1.),2.2+rough);a+=vec4(e.rgb*e.a,e.a);}a/=3.;if(a.a>.01){vec3 cc=shoreLit(a.rgb/a.a,vec3(h.x,0.,h.y),y+70.,.24)*.86;rf=mix(rf,cc,a.a*.9*(1.-smoothstep(200.,260.,y)));}}
+      // солнечная дорожка
+      {float az=dot(normalize(r.xz),normalize(vec2(-.60,.80)));rf+=vec3(2.1,.86,.30)*pow(max(az,0.),260.)*exp(-pow(abs(r.y-.075)*6.,1.5))*.55;}
+      // отражение башни: луч от воды в коробку дома, этажи полосами
+      vec3 ir=1./r,b1v=(vec3(-15.5,0.,-13.5)-vP)*ir,b2v=(vec3(15.5,138.,13.5)-vP)*ir;vec3 mn=min(b1v,b2v),mx=max(b1v,b2v);float tn=max(mn.x,max(mn.y,mn.z)),tf2=min(mx.x,min(mx.y,mx.z));
+      if(tn<tf2&&tn>0.){vec3 hp=vP+r*tn;float fy=(hp.y-6.6)/3.6,al=(abs(hp.z)>13.4?hp.x:hp.z)/5.;float rl=mix(step(h21(vec2(floor(al),floor(fy))),.66),.66,clamp(px*.6,0.,1.)),fw=clamp(px*.5,0.,1.);float bd=mix(smoothstep(.0,.16,fract(fy))*(1.-smoothstep(.9,1.,fract(fy))),.8,fw);vec3 tw=mix(vec3(.10,.07,.07),vec3(.80,.42,.18)*mix(.10,1.,rl),bd)+vec3(.9,.45,.2)*.4*(1.-bd);rf=mix(rf,tw,.80*smoothstep(0.,15.,tf2-tn)*(.22+.78*exp(-max(hp.y,0.)/42.)));}
+      // стенка мыса и деревья над ней в отражении, у камня вода темнее
+      float e=dot(vP.xz,vP.xz)<26000.?-capeD(vP.xz):99.,fl=atan(vP.x,vP.z);if(e<45.){vec2 h=normalize(r.xz);float in1=dot(h,-normalize(vP.xz)),hh=e/max(in1,.15)*r.y/length(r.xz);float tr=6.8+2.4*vn(vec2(fl*9.,1.))+s.x*20.;float m=step(.05,in1)*(1.-smoothstep(1.1,1.7,hh)),g2=step(.05,in1)*(1.-smoothstep(tr-2.,tr,hh))*smoothstep(.85,1.05,abs(fl))*.72;rf=mix(rf,vec3(.018,.024,.016),g2);rf=mix(rf,vec3(.085,.060,.045),m);float hl=(hh-1.45)*2.2;rf+=vec3(1.,.52,.22)*.6*exp(-hl*hl-e*.10)*step(.05,in1);rf*=1.-.35*exp(-e*.25);}
+      vec3 wc=vec3(.010,.017,.026)+rf*(F*.92+.03);gl_FragColor=vec4(haze(wc,V,3600.),1.);}`}));gm.renderOrder=11;root.add(gm)}
+  // сначала ближнее, потом дальнее: небо, вода и город считаются только там, где их видно
   root.children.forEach(m=>{if(!m.renderOrder&&!m.material.transparent)m.renderOrder=m===root.userData.plants?2:1});
   // невидимая оболочка для выбора этажа: ступени по настоящей форме балконов
   const PN=56,pick=new T.Mesh((()=>{const P=[],I=[];for(let n=2;n<=FLOORS;n++){const y=lev(n)-.34,b=P.length/3;for(let i=0;i<=PN;i++){const[x,z,a,c]=core(i/PN*PER-1e-4*(i===PN)),d=wave(i/PN*PER,n);P.push(x,y,z,x+a*d,y,z+c*d,x+a*d,y+1.45,z+c*d,x,y+1.45,z,x,y+FH,z);if(i)for(let k=0;k<4;k++){const u=b+(i-1)*5+k,v=u+5;I.push(u,v,u+1,v,v+1,u+1)}}}return geo(P,null,I,{})})(),new T.MeshBasicMaterial({side:T.DoubleSide}));
   const floorOf=f=>2+Math.floor(f/(PN*8));
+  fasad2(root,U,{core,wave,lev,PER,FRONT});
   return{root,U,pick,floorOf}}
-function hs(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
-function vn2(x,y){const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return(hs(i,j)*(1-u)+hs(i+1,j)*u)*(1-v)+(hs(i,j+1)*(1-u)+hs(i+1,j+1)*u)*v}
 // небо считается один раз в текстуру
 export function makeSky(renderer,w,ph){const rt=new T.WebGLRenderTarget(w,w/2,{...hdr(renderer),generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping,depthBuffer:false});
   const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',uniforms:{uA:{value:ph&&ph[0]},uB:{value:ph&&ph[1]}},fragmentShader:`varying vec2 vU;uniform sampler2D uA,uB;${SKY}
